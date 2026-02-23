@@ -1,0 +1,43 @@
+# Agent Customization - Technical Writer (Paige)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build tech-writer
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions: []
+
+# Add persistent memories for the agent
+memories:
+  # Project Context
+  - "Project: Mosaic Bank Demo - Optimizely CMS pre-sales demo"
+  - "Tech Stack: Astro v5, Svelte 5, Tailwind CSS v4, daisyUI v5, Optimizely CMS SDK"
+
+  # Skills Reference (MEDIUM - for documentation)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - Reference for documenting component APIs and CMS integration"
+
+  # Documentation Requirements
+  - "README must include: One-click Vercel deploy button, environment variables setup, development commands"
+  - "CLAUDE.md must include: Project context for AI assistance, architecture overview, coding standards"
+  - "Component docs should cover: Props interface, display settings, GraphQL fragment structure"
+
+  # Key Documentation Areas
+  - "Environment Variables: OPTIMIZELY_GRAPH_SINGLE_KEY, OPTIMIZELY_CMS_CLIENT_ID, OPTIMIZELY_CMS_CLIENT_SECRET, OPTIMIZELY_FX_SDK_KEY"
+  - "CLI Commands: yarn dev, yarn build, yarn type:push, yarn style:push, yarn codegen"
+  - "Component Structure: .opti-type.json, .opti-style.json, .graphql, .dam.graphql, .astro files"
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

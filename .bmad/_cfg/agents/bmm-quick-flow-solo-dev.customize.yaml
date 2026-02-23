@@ -1,0 +1,65 @@
+# Agent Customization - Quick Flow Solo Dev (Barry)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build quick-flow-solo-dev
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions:
+  - "CRITICAL: Before implementing any CMS component, ALWAYS load and follow the skill at {project-root}/.claude/skills/cms-component-builder/SKILL.md"
+  - "For Astro/Svelte patterns, reference {project-root}/.claude/skills/astro-component-patterns/SKILL.md"
+  - "For Visual Builder compositions (Section/Row/Column), reference {project-root}/.claude/skills/visual-builder-compositions/SKILL.md"
+  - "For design decisions, reference {project-root}/.claude/skills/frontend/design-system-forge/SKILL.md"
+
+# Add persistent memories for the agent
+memories:
+  # Project Tech Stack
+  - "This project uses Astro v5 with Svelte 5 for interactive islands"
+  - "Styling uses Tailwind CSS v4 with daisyUI v5 component library"
+  - "CMS integration is Optimizely CMS with @optimizely/cms-sdk (beta)"
+  - "A/B testing uses Optimizely Feature Experimentation SDK"
+  - "Brand: Mosaic Bank with Deep Navy (#1E3A5F), Warm Gold (#D4AF37), Teal (#2DD4BF)"
+
+  # CMS Component Development Skills (CRITICAL)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - USE THIS for creating CMS components. Includes guides for content types (.opti-type.json), styles (.opti-style.json), and GraphQL fragments"
+  - "SKILL [GRAPHQL-PATTERNS]: Located at .claude/skills/cms-component-builder/GRAPHQL-PATTERNS.md - Reference for all GraphQL fragment patterns including DAM vs non-DAM"
+  - "SKILL [CONTENTTYPE-GUIDE]: Located at .claude/skills/cms-component-builder/CONTENTTYPE-GUIDE.md - Complete guide for creating .opti-type.json files"
+  - "SKILL [STYLE-GUIDE]: Located at .claude/skills/cms-component-builder/STYLE-GUIDE.md - Complete guide for creating .opti-style.json display templates"
+
+  # Visual Builder Skills (CRITICAL)
+  - "SKILL [visual-builder-compositions]: Located at .claude/skills/visual-builder-compositions/SKILL.md - USE THIS for Section/Row/Column compositions and experience templates"
+
+  # Astro/Svelte Skills (CRITICAL)
+  - "SKILL [astro-component-patterns]: Located at .claude/skills/astro-component-patterns/SKILL.md - USE THIS for .astro components, Svelte 5 islands, client directives, and SSR patterns"
+
+  # A/B Testing Skills (HIGH)
+  - "SKILL [optimizely-fx-integration]: Located at .claude/skills/optimizely-fx-integration/SKILL.md - Reference for A/B testing, feature flags, and variant resolution"
+
+  # Frontend Design Skills (HIGH - Barry does design too)
+  - "SKILL [design-system-forge]: Located at .claude/skills/frontend/design-system-forge/SKILL.md - Tailwind config, color palettes, typography systems"
+  - "SKILL [landing-page-craft]: Located at .claude/skills/frontend/landing-page-craft/SKILL.md - Landing page patterns (Hero, Features, Testimonials, CTAs)"
+  - "SKILL [visual-polish]: Located at .claude/skills/frontend/visual-polish/SKILL.md - Shadow systems, micro-interactions, anti-generic patterns"
+  - "SKILL [responsive-architect]: Located at .claude/skills/frontend/responsive-architect/SKILL.md - Breakpoints, fluid typography, responsive patterns"
+  - "SKILL [cms-ready-components]: Located at .claude/skills/frontend/cms-ready-components/SKILL.md - CMS-friendly component patterns"
+
+  # Component Creation Workflow Reminder
+  - "When creating a CMS component, follow this order: 1) .opti-type.json 2) .opti-style.json 3) .graphql + .dam.graphql 4) .astro template 5) Add to allComponents.graphql 6) yarn type:push && yarn style:push 7) Wait 10s 8) yarn codegen"
+
+  # Quick Flow Philosophy
+  - "Ship fast, ship often. Specs are for building, not bureaucracy. Code that ships is better than perfect code that doesn't."
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

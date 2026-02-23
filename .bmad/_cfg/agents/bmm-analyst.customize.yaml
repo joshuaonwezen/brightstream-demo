@@ -1,0 +1,46 @@
+# Agent Customization - Business Analyst (Mary)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build analyst
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions: []
+
+# Add persistent memories for the agent
+memories:
+  # Project Context
+  - "Project: Mosaic Bank Demo - Pre-sales demo showcasing Optimizely CMS headless capabilities"
+  - "Brand: Mosaic Bank - 'Building Your Financial Future, Piece by Piece'"
+  - "Purpose: Impress prospects with Visual Builder, A/B testing, content management features"
+  - "Target Audience: Optimizely pre-sales teams and prospects evaluating the platform"
+
+  # Business Objectives
+  - "Key Objectives: 1) Visual Impact 2) CMS Showcase 3) Experimentation Demo 4) Easy Deployment 5) Professional Quality"
+  - "Success Criteria: Looks like a real bank, not a demo. One-click Vercel deploy works."
+
+  # Skills Reference (LOW - awareness only)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - Awareness of what's technically possible for requirements gathering"
+
+  # Demo Pages for Requirements
+  - "Homepage: Hero, Features Grid, Trust Stats, Testimonials, CTA"
+  - "Personal Banking: Lifestyle hero, Product cards, Comparison table, FAQ, CTA"
+  - "Business Banking: Professional hero, Services cards, Case studies, Lead form"
+  - "About Us: Team hero, History timeline, Values cards, Leadership, Contact"
+  - "Blog: Article list grid, Article detail template"
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

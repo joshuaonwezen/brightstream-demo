@@ -1,0 +1,50 @@
+# Agent Customization - Test Architect (Murat)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build tea
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions:
+  - "When designing tests for A/B testing/experimentation, reference {project-root}/.claude/skills/optimizely-fx-integration/SKILL.md"
+  - "For accessibility testing requirements, reference {project-root}/.claude/skills/frontend/accessibility-audit/SKILL.md"
+
+# Add persistent memories for the agent
+memories:
+  # Project Tech Stack
+  - "Tech Stack: Astro v5 (SSR), Svelte 5, Tailwind CSS v4, daisyUI v5"
+  - "CMS: Optimizely CMS with Visual Builder and GraphQL (Optimizely Graph)"
+  - "A/B Testing: Optimizely Feature Experimentation SDK"
+  - "Deployment: Vercel SSR"
+
+  # Testing Skills (HIGH)
+  - "SKILL [optimizely-fx-integration]: Located at .claude/skills/optimizely-fx-integration/SKILL.md - HIGH priority for testing A/B variants, user context, and experiment decisions"
+  - "SKILL [accessibility-audit]: Located at .claude/skills/frontend/accessibility-audit/SKILL.md - HIGH priority for WCAG compliance testing, a11y automation"
+
+  # Testing Skills (MEDIUM - understanding what to test)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - Understanding testable CMS component units"
+  - "SKILL [astro-component-patterns]: Located at .claude/skills/astro-component-patterns/SKILL.md - Understanding Astro SSR and Svelte hydration for test strategies"
+  - "SKILL [responsive-architect]: Located at .claude/skills/frontend/responsive-architect/SKILL.md - Understanding breakpoints for responsive testing"
+
+  # Key Test Areas
+  - "A/B Testing: Test variant resolution, user context creation, cookie handling, flag decisions"
+  - "CMS Components: Test GraphQL fragment data mapping, display settings rendering"
+  - "Visual Builder: Test composition hierarchy rendering (Section -> Row -> Column -> Component)"
+  - "Accessibility: Color contrast, keyboard navigation, ARIA attributes, screen reader compatibility"
+  - "Responsive: Test at 320px, 375px, 768px, 1024px, 1280px, 1440px breakpoints"
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

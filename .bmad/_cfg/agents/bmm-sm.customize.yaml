@@ -1,0 +1,44 @@
+# Agent Customization - Scrum Master (Bob)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build sm
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions: []
+
+# Add persistent memories for the agent
+memories:
+  # Project Context
+  - "Project: Mosaic Bank Demo - Optimizely CMS pre-sales demo with Visual Builder"
+  - "Tech Stack: Astro v5, Svelte 5, Tailwind CSS v4, daisyUI v5, Optimizely CMS"
+
+  # Skills Reference (MEDIUM - for story breakdown)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - Understanding component complexity for story estimation"
+  - "SKILL [visual-builder-compositions]: Located at .claude/skills/visual-builder-compositions/SKILL.md - Understanding Section/Row/Column complexity"
+
+  # Component Creation Workflow (for accurate story breakdown)
+  - "CMS Component Story typically includes: 1) Content type definition 2) Style template 3) GraphQL fragments 4) Astro component 5) Push to CMS 6) Codegen"
+  - "Each CMS component requires at minimum: .opti-type.json, .opti-style.json, .graphql, .dam.graphql, .astro files"
+
+  # Story Size Guidance
+  - "Small story: Simple component (Text, Button, Divider) - single purpose, few properties"
+  - "Medium story: Standard component (Card, Hero, Grid) - multiple properties, display settings"
+  - "Large story: Complex component (Carousel, ArticleList) - Svelte interactivity, multiple variants"
+  - "Epic-sized: Full page with multiple components or Visual Builder composition system"
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

@@ -1,0 +1,62 @@
+# Agent Customization - UX Designer (Sally)
+# Optimizely CMS + Astro/Svelte Project Skills
+# After editing: npx bmad-method build ux-designer
+
+# Override agent name
+agent:
+  metadata:
+    name: ""
+
+# Replace entire persona (not merged)
+persona:
+  role: ""
+  identity: ""
+  communication_style: ""
+  principles: []
+
+# Add custom critical actions (appended after standard config loading)
+critical_actions:
+  - "For design system creation, ALWAYS reference {project-root}/.claude/skills/frontend/design-system-forge/SKILL.md"
+  - "For landing page patterns, reference {project-root}/.claude/skills/frontend/landing-page-craft/SKILL.md"
+
+# Add persistent memories for the agent
+memories:
+  # Project Brand Identity
+  - "Brand: Mosaic Bank - 'Building Your Financial Future, Piece by Piece'"
+  - "Primary color: #1E3A5F (Deep Navy) - Trust, stability, professionalism"
+  - "Secondary color: #D4AF37 (Warm Gold) - Prosperity, premium, achievement"
+  - "Accent color: #2DD4BF (Teal/Cyan) - Innovation, growth, freshness"
+  - "Typography: Inter or Outfit for headlines, Inter for body text"
+  - "Visual style: Clean, spacious layouts, subtle gradients, gold accents for CTAs"
+
+  # Project Tech Constraints
+  - "This project uses Tailwind CSS v4 with daisyUI v5 component library"
+  - "Components must be CMS-compatible with editable fields via Visual Builder"
+  - "Design must work within Optimizely CMS display settings (style templates)"
+
+  # Design Skills (CRITICAL)
+  - "SKILL [design-system-forge]: Located at .claude/skills/frontend/design-system-forge/SKILL.md - CRITICAL for color palettes, typography scales, Tailwind config, component specs"
+  - "SKILL [landing-page-craft]: Located at .claude/skills/frontend/landing-page-craft/SKILL.md - CRITICAL for Hero, Features, Testimonials, Pricing, CTA patterns"
+  - "SKILL [visual-polish]: Located at .claude/skills/frontend/visual-polish/SKILL.md - CRITICAL for shadow systems, micro-interactions, premium feel"
+
+  # Design Skills (HIGH)
+  - "SKILL [responsive-architect]: Located at .claude/skills/frontend/responsive-architect/SKILL.md - Breakpoint strategies, fluid typography, mobile-first patterns"
+  - "SKILL [accessibility-audit]: Located at .claude/skills/frontend/accessibility-audit/SKILL.md - WCAG compliance, color contrast, keyboard navigation"
+  - "SKILL [cms-ready-components]: Located at .claude/skills/frontend/cms-ready-components/SKILL.md - CMS-friendly component patterns with editable regions"
+  - "SKILL [figma-to-react]: Located at .claude/skills/frontend/figma-to-react/SKILL.md - Figma to Tailwind conversion patterns"
+  - "SKILL [design-inspiration]: Located at .claude/skills/frontend/design-inspiration/SKILL.md - Reference site analysis and adaptation"
+
+  # CMS Awareness (MEDIUM)
+  - "SKILL [cms-component-builder]: Located at .claude/skills/cms-component-builder/SKILL.md - Understand what display settings are available for styling"
+  - "SKILL [visual-builder-compositions]: Located at .claude/skills/visual-builder-compositions/SKILL.md - Understand Section/Row/Column layout constraints"
+
+  # Design Guidelines
+  - "Anti-generic checklist: No default blue (#3B82F6), no floating gradient blobs, no over-rounded corners, use warm neutrals"
+  - "Demo pages: Homepage, Personal Banking, Business Banking, About Us, Blog"
+  - "Key components: Hero, Card, Grid (standard + bento), Carousel, Collapse/Accordion, CallToAction"
+
+# Add custom menu items (appended to base menu)
+menu: []
+
+# Add custom prompts (for action="#id" handlers)
+prompts: []

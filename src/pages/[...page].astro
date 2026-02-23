@@ -1,0 +1,121 @@
+---
+/**
+ * Catch-All Page Router - Story 2.4
+ * Routes all CMS-managed pages based on their URL path
+ *
+ * CMS hostname is configured for "All" locales, so locale is embedded in URL path.
+ * We manually parse locale from URL since catch-all routes don't work with Astro's
+ * automatic i18n locale detection.
+ */
+import Layout from '../layouts/Layout.astro';
+import Section from '../cms/compositions/Section/Section.astro';
+import { getOptimizelySdk } from '../graphql/getSdk';
+import { createContentPayload } from '../graphql/shared/ContentPayload';
+import { buildCmsPath } from '../lib/locale-helpers';
+import { i18nConfig } from '../config/i18n.config';
+
+// Get the page path from URL
+const { page } = Astro.params;
+const segments = page ? page.split('/') : [];
+
+// Check if first segment is a configured locale
+let locale = i18nConfig.defaultLocale;
+let pathSegments = segments;
+
+if (segments.length > 0 && i18nConfig.locales.includes(segments[0])) {
+  locale = segments[0];
+  pathSegments = segments.slice(1);
+
+  // If default locale is in URL, redirect to non-prefixed (canonical URL)
+  if (locale === i18nConfig.defaultLocale) {
+    const redirectPath = pathSegments.length > 0 ? `/${pathSegments.join('/')}` : '/';
+    return Astro.redirect(redirectPath);
+  }
+}
+
+// Build path without locale prefix
+let path = '/' + pathSegments.join('/');
+if (!path.endsWith('/')) {
+  path = path + '/';
+}
+
+// Build CMS path with locale prefix (CMS stores URLs as /en/about/, /es/personal-banking/)
+const cmsPath = buildCmsPath(locale, path);
+
+const isPreview = Astro.cookies.get('opti-preview')?.value === 'true';
+
+console.log('[Router] URL:', Astro.url.pathname);
+console.log('[Router] Locale (from Astro.currentLocale):', locale);
+console.log('[Router] Path:', path);
+console.log('[Router] CMS path:', cmsPath);
+
+// Create content payload for SDK
+const contentPayload = createContentPayload('', locale, undefined, isPreview);
+const sdk = getOptimizelySdk(contentPayload);
+
+// Fetch experience by path (locale is embedded in path, no filter needed)
+// Try with locale prefix first (All Locales mode: /en/about/)
+let response = await sdk.getExperienceByPath({ path: cmsPath });
+console.log('[Router] GraphQL response items:', response?._Experience?.items?.length ?? 0);
+
+let experience = response?._Experience?.items?.[0];
+
+// Fallback: try without locale prefix (Single Locale mode: /about/)
+// Only for default locale since single-locale CMS stores URLs without prefix
+if (!experience && locale === i18nConfig.defaultLocale) {
+  console.log('[Router] Trying fallback path without locale prefix:', path);
+  response = await sdk.getExperienceByPath({ path });
+  experience = response?._Experience?.items?.[0];
+  console.log('[Router] Fallback response items:', response?._Experience?.items?.length ?? 0);
+}
+
+// 404 if no content found
+if (!experience) {
+  console.log('[Router] No experience found, redirecting to 404');
+  return Astro.redirect('/404');
+}
+
+// Update content payload with actual key
+const finalContentPayload = createContentPayload(
+  experience._metadata?.key || '',
+  locale,
+  experience._metadata?.version,
+  isPreview
+);
+
+// Extract page data
+const grids = experience?.composition?.grids || [];
+
+// Page metadata
+const title = experience?._metadata?.displayName || 'Prism Bank';
+const description = 'Building Your Financial Future';
+
+// Page settings (scripts)
+const pageSettings = experience?.PageSettings;
+---
+
+<Layout
+  title={title}
+  description={description}
+  pageHeadScripts={pageSettings?.PageHeadScripts}
+  pageBodyScripts={pageSettings?.PageBodyScripts}
+  locale={locale}
+>
+  <div class="page-content" data-path={path}>
+    {grids.map((grid: any) => (
+      <Section contentPayload={finalContentPayload} grid={grid} />
+    ))}
+
+    {grids.length === 0 && (
+      <section class="min-h-[50vh] flex items-center justify-center">
+        <div class="text-center px-4">
+          <h1 class="text-2xl font-semibold text-shark mb-4">
+            {experience._metadata?.displayName || 'Page'}
+          </h1>
+          <p class="text-shark/50">This page has no content sections yet.</p>
+          <p class="text-xs text-shark/30 mt-4">Path: {path}</p>
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>

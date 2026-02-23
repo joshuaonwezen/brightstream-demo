@@ -1,0 +1,15 @@
+fragment Stats on Stats {
+    Heading
+    Stat1Value
+    Stat1Label
+    Stat2Value
+    Stat2Label
+    Stat3Value
+    Stat3Label
+    Stat4Value
+    Stat4Label
+    Stat5Value
+    Stat5Label
+    Stat6Value
+    Stat6Label
+}

@@ -1,0 +1,30 @@
+fragment TrustSection on TrustSection {
+  SectionLabel
+  Heading
+  Body {
+    html
+  }
+  Image {
+    ...ContentUrl
+  }
+  Stat1Value
+  Stat1Label
+  Stat2Value
+  Stat2Label
+  Stat3Value
+  Stat3Label
+  Stat4Value
+  Stat4Label
+  Links {
+    url {
+      default
+    }
+    text
+    title
+    target
+  }
+  _metadata {
+    key
+    displayName
+  }
+}

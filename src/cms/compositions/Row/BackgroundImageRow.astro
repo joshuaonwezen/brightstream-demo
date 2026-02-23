@@ -1,0 +1,131 @@
+---
+/**
+ * Background Image Row Renderer
+ * Row with background image, overlay, and content on top
+ *
+ * USAGE: Add an Image component as the FIRST element in the FIRST column.
+ * This image will be used as the background. All other content renders on top.
+ *
+ * Structure in Visual Builder:
+ * - Row (Row - Background Image template)
+ *   - Column 1
+ *     - Image (this becomes the background)
+ *     - Text, Buttons, etc. (renders on top)
+ *   - Column 2 (optional additional columns)
+ */
+import Column from '../Column/Column.astro';
+import { getBackgroundImageRowConfig } from './BackgroundImageRowHelper';
+import { getGlobalStyles } from '../../shared/globalStylesHelper';
+import type { ContentPayload } from '../../../graphql/shared/ContentPayload';
+
+export interface Props {
+  row: any;
+  contentPayload: ContentPayload;
+}
+
+const { row, contentPayload } = Astro.props;
+
+// Detect CMS preview mode - viewport units (vh/vw) cause infinite resize loops in Visual Builder
+const isCmsPreview = contentPayload?.preview === true;
+
+// Get configuration
+const config = getBackgroundImageRowConfig(row);
+const globalStyles = getGlobalStyles(row);
+
+// Get columns (children nodes)
+const columns = row?.nodes || [];
+
+/**
+ * Find the first Image component in the row structure
+ * Returns the image URL and removes it from rendering as content
+ */
+function findAndExtractBackgroundImage(columns: any[]): { imageUrl: string | null; filteredColumns: any[] } {
+  let imageUrl: string | null = null;
+
+  const filteredColumns = columns.map((column, colIndex) => {
+    if (imageUrl) return column; // Already found an image, don't modify
+
+    const nodes = column.nodes || [];
+    let foundInThisColumn = false;
+
+    const filteredNodes = nodes.filter((node: any, nodeIndex: number) => {
+      // Only check the first node of the first column
+      if (colIndex === 0 && nodeIndex === 0) {
+        const component = node.component || node.element;
+        const types = component?._metadata?.types || [];
+
+        // Check if this is an Image component
+        if (types.includes('Image')) {
+          imageUrl = component?.Image?.url?.default || null;
+          foundInThisColumn = true;
+          return false; // Remove from content rendering
+        }
+      }
+      return true;
+    });
+
+    if (foundInThisColumn) {
+      return { ...column, nodes: filteredNodes };
+    }
+    return column;
+  });
+
+  return { imageUrl, filteredColumns };
+}
+
+const { imageUrl: backgroundImageUrl, filteredColumns } = findAndExtractBackgroundImage(columns);
+
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden flex flex-col section-dark',
+    // Skip viewport-based heights (vh) in CMS preview to prevent infinite resize loop
+    !isCmsPreview && config.heightClass,
+    config.contentAlignClass,
+    ...globalStyles
+  ]}
+  data-epi-block-id={row?.key}
+>
+  {/* Background Image Layer - uses first Image component from content */}
+  {backgroundImageUrl ? (
+    <div class="absolute inset-0" aria-hidden="true">
+      <img
+        src={backgroundImageUrl}
+        alt=""
+        class:list={['w-full h-full', config.bgSizeClass, config.bgPositionClass]}
+        loading="eager"
+      />
+    </div>
+  ) : (
+    <div class="absolute inset-0 bg-gradient-to-br from-shark to-shark/80" aria-hidden="true">
+      <p class="absolute top-4 left-4 text-white/50 text-sm">Add an Image component as the first element to set background</p>
+    </div>
+  )}
+
+  {/* Overlay Layer */}
+  {config.hasOverlay && (
+    <div
+      class:list={['absolute inset-0', config.overlayClasses]}
+      aria-hidden="true"
+    />
+  )}
+
+  {/* Content Layer - renders all content except the background image */}
+  <div class:list={['relative z-10 flex-1 flex flex-col w-full', config.contentAlignClass]}>
+    <div class:list={[config.contentWidthClass, config.contentPaddingClass]}>
+      <div class:list={['flex flex-col lg:flex-row items-center w-full', config.contentSpacingClass]}>
+        {filteredColumns.map((column: any) => (
+          <Column contentPayload={contentPayload} column={column} />
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Ensure proper stacking context for background image rows */
+  .relative.overflow-hidden {
+    isolation: isolate;
+  }
+</style>

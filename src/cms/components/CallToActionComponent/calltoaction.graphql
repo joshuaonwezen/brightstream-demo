@@ -1,0 +1,10 @@
+fragment CallToAction on CallToAction {
+    Heading
+    SubHeading
+    Body {
+        html
+    }
+    Links {
+        ...LinkData
+    }
+}

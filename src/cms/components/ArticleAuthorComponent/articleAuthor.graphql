@@ -1,0 +1,11 @@
+# ArticleAuthor - Author bio section
+# design/Brightstream-bank/article.html lines 290-337
+fragment ArticleAuthor on ArticleAuthor {
+  Name
+  Initials
+  Title
+  Bio
+  Image {
+    ...ContentUrl
+  }
+}

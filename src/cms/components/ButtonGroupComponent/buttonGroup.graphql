@@ -1,0 +1,16 @@
+fragment ButtonGroup on ButtonGroup {
+    Button1 {
+        text
+        url {
+            default
+        }
+        target
+    }
+    Button2 {
+        text
+        url {
+            default
+        }
+        target
+    }
+}

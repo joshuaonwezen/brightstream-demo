@@ -1,0 +1,10 @@
+fragment TeamMember on TeamMember {
+  Name
+  Title
+  Bio
+  Image {
+    url {
+      default
+    }
+  }
+}

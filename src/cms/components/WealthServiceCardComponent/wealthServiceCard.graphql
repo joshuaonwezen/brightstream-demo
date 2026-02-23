@@ -1,0 +1,7 @@
+fragment WealthServiceCard on WealthServiceCard {
+  Heading
+  Description
+  Features {
+    html
+  }
+}

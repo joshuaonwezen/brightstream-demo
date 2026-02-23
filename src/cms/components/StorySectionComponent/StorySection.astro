@@ -1,0 +1,172 @@
+---
+/**
+ * StorySection CMS Component - Brightstream Design
+ * Two-column "Our Story" layout with text and image
+ *
+ * CSS values preserved from design/Brightstream-bank/about.html:
+ * - .story-section: padding: 6rem 5%, max-width: 1200px
+ * - .story-content: grid-template-columns: 1fr 1fr, gap: 5rem
+ * - .story-text h2: clamp(2.5rem, 4vw, 3.5rem), font-weight: 700, letter-spacing: -1px
+ * - .story-text p: font-size: 1.1rem, line-height: 1.9, font-weight: 300
+ * - .story-image: height: 500px, border-radius: 25px, box-shadow: 0 30px 60px rgba(10,22,40,0.15)
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const heading = element?.Heading || '';
+const body = element?.Body?.html || '';
+const imageUrl = element?.Image?.url?.default || '';
+
+// Display settings
+const layout = settings['layout'] || 'textLeft';
+
+// Layout order
+const isTextLeft = layout === 'textLeft';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<!--
+  Structure matches: design/Brightstream-bank/about.html .story-section (lines 703-713)
+  CSS values preserved via exact Tailwind values and custom classes
+-->
+<section
+  class="story-section"
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <!-- .story-content: grid 1fr 1fr, gap 5rem, align-items center -->
+  <div class:list={["story-content", isTextLeft ? '' : 'story-content-reversed']}>
+
+    {/* Text Column - .story-text */}
+    <div class="story-text">
+      {/* .story-text h2: Playfair, clamp(2.5rem, 4vw, 3.5rem), bold, -1px letter-spacing, 2rem mb */}
+      {heading && (
+        <h2 class="story-heading" data-epi-edit={isCmsEdit ? "Heading" : undefined}>
+          {heading}
+        </h2>
+      )}
+
+      {/* .story-text p: 1.1rem, slate, line-height 1.9, mb 1.5rem, font-weight 300 */}
+      {body && (
+        <div class="story-body" data-epi-edit={isCmsEdit ? "Body" : undefined} set:html={body} />
+      )}
+    </div>
+
+    {/* Image - .story-image: 500px height, 25px radius, deep shadow with overlay */}
+    <div class="story-image-wrapper">
+      {imageUrl && (
+        <div class="story-image" style={`background-image: url('${imageUrl}')`}></div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+   * Brightstream Story Section - Exact CSS from design/Brightstream-bank/about.html
+   * Lines 158-196 in design file
+   */
+
+  /* .story-section: padding: 6rem 5%; max-width: 1200px */
+  .story-section {
+    padding: 6rem 5%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* .story-content: grid, 1fr 1fr, gap 5rem, align-items center, mb 4rem */
+  .story-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .story-content-reversed {
+    direction: rtl;
+  }
+
+  .story-content-reversed > * {
+    direction: ltr;
+  }
+
+  /* .story-text h2: Playfair, clamp(2.5rem, 4vw, 3.5rem), bold, -1px letter-spacing, 2rem mb */
+  .story-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: var(--midnight);
+    margin-bottom: 2rem;
+    letter-spacing: -1px;
+    line-height: 1.2;
+  }
+
+  /* .story-text p: 1.1rem, slate, line-height 1.9, mb 1.5rem, font-weight 300 */
+  .story-body {
+    font-size: 1.1rem;
+    color: var(--slate);
+    line-height: 1.9;
+    font-weight: 300;
+  }
+
+  .story-body :global(p) {
+    margin-bottom: 1.5rem;
+  }
+
+  .story-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* .story-image: height 500px, border-radius 25px, box-shadow, background overlay */
+  .story-image-wrapper {
+    position: relative;
+  }
+
+  .story-image {
+    height: 500px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 25px;
+    box-shadow: 0 30px 60px rgba(10, 22, 40, 0.15);
+    position: relative;
+  }
+
+  /* Subtle dark overlay like design */
+  .story-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(10, 22, 40, 0.2), rgba(10, 22, 40, 0.2));
+    border-radius: 25px;
+  }
+
+  /* Responsive - tablet and mobile */
+  @media (max-width: 768px) {
+    .story-content {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .story-content-reversed {
+      direction: ltr;
+    }
+
+    .story-image {
+      height: 400px;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+fragment Hero on Hero {
+    Heading
+    SubHeading
+    Body {
+        html
+    }
+    Image {
+        ...ContentUrl
+    }
+    ImageUrl
+    Video {
+        ...ContentUrl
+    }
+    Links {
+        ...LinkData
+    }
+}

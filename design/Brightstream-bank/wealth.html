@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wealth Management - Brightstream Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --midnight: #0a1628;
+            --navy: #1a2942;
+            --sage: #8b9d83;
+            --cream: #f8f6f1;
+            --gold: #d4af37;
+            --warm-white: #fefdfb;
+            --slate: #64748b;
+            --deep-teal: #0d4d56;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            color: var(--midnight);
+            background: var(--warm-white);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 22, 40, 0.8);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(10, 22, 40, 0.1);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--warm-white);
+            letter-spacing: -0.5px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--cream);
+            text-decoration: none;
+            font-weight: 400;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover:after,
+        .nav-links a.active:after {
+            width: 114%;
+        }
+
+        .nav-cta:after {
+            display: none;
+        }
+
+        .nav-cta {
+            background: var(--gold);
+            color: var(--midnight);
+            padding: 0.7rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-cta:hover {
+            background: var(--warm-white);
+            color: var(--midnight);
+            transform: translateY(-2px);
+            box-shadow: 4px 2px 16px rgba(212, 175, 55, 0.3);
+        }
+
+        .hero {
+            height: 70vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 94px;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10, 22, 40, 0.85), rgba(13, 77, 86, 0.75)),
+                        url('https://images.unsplash.com/photo-1551135049-8a33b5883817?w=1600&q=90') center/cover;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 2rem;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 6vw, 5.5rem);
+            font-weight: 700;
+            color: var(--warm-white);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            color: var(--cream);
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            opacity: 0.95;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .hero-stat-label {
+            font-size: 0.9rem;
+            color: var(--cream);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .content-section {
+            padding: 6rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-intro {
+            max-width: 800px;
+            margin: 0 auto 5rem;
+            text-align: center;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--sage);
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 700;
+            color: var(--midnight);
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .section-description {
+            font-size: 1.15rem;
+            color: var(--slate);
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, var(--midnight), var(--deep-teal));
+            padding: 3.5rem 3rem;
+            border-radius: 25px;
+            color: var(--warm-white);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent);
+            border-radius: 50%;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(10, 22, 40, 0.3);
+        }
+
+        .service-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .service-card p {
+            color: var(--cream);
+            line-height: 1.8;
+            font-weight: 300;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .service-features {
+            list-style: none;
+            position: relative;
+        }
+
+        .service-features li {
+            padding: 0.6rem 0;
+            color: var(--cream);
+            font-weight: 300;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+
+        .service-features li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .approach-section {
+            background: var(--cream);
+            padding: 6rem 5%;
+        }
+
+        .approach-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .approach-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .approach-number {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--gold), var(--sage));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--warm-white);
+        }
+
+        .approach-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--midnight);
+            margin-bottom: 1rem;
+        }
+
+        .approach-card p {
+            color: var(--slate);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .team-section {
+            padding: 6rem 5%;
+            background: var(--midnight);
+            color: var(--warm-white);
+        }
+
+        .team-section .section-label {
+            color: var(--gold);
+        }
+
+        .team-section .section-title {
+            color: var(--warm-white);
+        }
+
+        .team-section .section-description {
+            color: var(--cream);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .team-member {
+            text-align: center;
+        }
+
+        .member-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--navy), var(--deep-teal));
+            border: 4px solid var(--gold);
+        }
+
+        .member-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .member-title {
+            color: var(--gold);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .member-bio {
+            color: var(--cream);
+            line-height: 1.7;
+            font-weight: 300;
+            font-size: 0.95rem;
+        }
+
+        .cta-section {
+            padding: 6rem 5%;
+            text-align: center;
+            background: var(--warm-white);
+        }
+
+        .cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 4vw, 3.5rem);
+            font-weight: 700;
+            color: var(--midnight);
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .cta-content p {
+            font-size: 1.2rem;
+            color: var(--slate);
+            margin-bottom: 2.5rem;
+            font-weight: 300;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--gold);
+            color: var(--midnight);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(212, 175, 55, 0.4);
+        }
+
+        footer {
+            background: var(--midnight);
+            color: var(--cream);
+            padding: 3rem 5% 2rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--slate);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 300;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            z-index: 10001;
+        }
+
+        .mobile-menu-btn span {
+            display: block;
+            width: 28px;
+            height: 2px;
+            background: var(--cream);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+
+        .mobile-menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .mobile-menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(10, 22, 40, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .mobile-menu-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: var(--cream);
+            border-radius: 50%;
+            font-size: 1.8rem;
+            color: var(--midnight);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            line-height: 1;
+            padding: 0;
+            z-index: 10001;
+        }
+
+        .mobile-menu-close:hover {
+            background: var(--midnight);
+            color: var(--warm-white);
+            transform: rotate(90deg);
+        }
+
+        .mobile-menu-links {
+            list-style: none;
+            text-align: center;
+        }
+
+        .mobile-menu-links li {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu.active .mobile-menu-links li {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mobile-menu.active .mobile-menu-links li:nth-child(1) { transition-delay: 0.1s; }
+        .mobile-menu.active .mobile-menu-links li:nth-child(2) { transition-delay: 0.15s; }
+        .mobile-menu.active .mobile-menu-links li:nth-child(3) { transition-delay: 0.2s; }
+        .mobile-menu.active .mobile-menu-links li:nth-child(4) { transition-delay: 0.25s; }
+        .mobile-menu.active .mobile-menu-links li:nth-child(5) { transition-delay: 0.3s; }
+        .mobile-menu.active .mobile-menu-links li:nth-child(6) { transition-delay: 0.35s; }
+
+        .mobile-menu-links a {
+            display: block;
+            padding: 1.2rem 2rem;
+            font-size: 1.4rem;
+            color: var(--cream);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .mobile-menu-links a:after {
+            content: '';
+            position: absolute;
+            bottom: 0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), transparent);
+            transition: width 0.3s ease;
+        }
+
+        .mobile-menu-links a:hover:after,
+        .mobile-menu-links a.active:after {
+            width: 80%;
+        }
+
+        .mobile-nav-cta {
+            display: inline-block;
+            margin-top: 1rem;
+            background: var(--gold);
+            color: var(--midnight);
+            padding: 1rem 2.5rem;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 1.2rem;
+        }
+
+        .mobile-nav-cta:after {
+            display: none;
+        }
+
+        .mobile-nav-cta:hover {
+            background: var(--warm-white);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-stats {
+                gap: 2rem;
+            }
+
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .approach-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index" class="logo">Brightstream</a>
+        <ul class="nav-links">
+            <li><a href="personal">Personal</a></li>
+            <li><a href="business">Business</a></li>
+            <li><a href="wealth" class="active">Wealth</a></li>
+            <li><a href="about">About</a></li>
+            <li><a href="articles">Articles</a></li>
+            <li><a href="#" class="nav-cta">Get Started</a></li>
+        </ul>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">×</button>
+        <ul class="mobile-menu-links">
+            <li><a href="personal">Personal</a></li>
+            <li><a href="business">Business</a></li>
+            <li><a href="wealth" class="active">Wealth</a></li>
+            <li><a href="about">About</a></li>
+            <li><a href="articles">Articles</a></li>
+            <li><a href="#" class="mobile-nav-cta">Get Started</a></li>
+        </ul>
+    </div>
+
+    <section class="hero">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <h1>Wealth Management</h1>
+            <p class="hero-subtitle">Sophisticated strategies and personalized guidance to grow, protect, and transfer your wealth across generations.</p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <span class="hero-stat-number">$45B+</span>
+                    <span class="hero-stat-label">Assets Managed</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">30+</span>
+                    <span class="hero-stat-label">Years Experience</span>
+                </div>
+                <div class="hero-stat">
+                    <span class="hero-stat-number">98%</span>
+                    <span class="hero-stat-label">Client Retention</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="section-intro">
+            <div class="section-label">Our Services</div>
+            <h2 class="section-title">Comprehensive Wealth Solutions</h2>
+            <p class="section-description">We provide end-to-end wealth management services designed to address every aspect of your financial life.</p>
+        </div>
+
+        <div class="services-grid">
+            <div class="service-card">
+                <h3>Investment Management</h3>
+                <p>Custom portfolios designed to match your risk tolerance, time horizon, and financial objectives.</p>
+                <ul class="service-features">
+                    <li>Diversified asset allocation strategies</li>
+                    <li>Active and passive investment options</li>
+                    <li>Alternative investments and private equity</li>
+                    <li>ESG and impact investing</li>
+                    <li>Performance monitoring and rebalancing</li>
+                </ul>
+            </div>
+
+            <div class="service-card">
+                <h3>Retirement Planning</h3>
+                <p>Strategic planning to ensure your retirement is as rewarding as your career has been.</p>
+                <ul class="service-features">
+                    <li>Retirement income projection modeling</li>
+                    <li>Social Security optimization</li>
+                    <li>Pension and 401(k) analysis</li>
+                    <li>Healthcare and long-term care planning</li>
+                    <li>Required minimum distribution strategies</li>
+                </ul>
+            </div>
+
+            <div class="service-card">
+                <h3>Tax Optimization</h3>
+                <p>Minimize your tax burden through intelligent planning and strategic wealth structuring.</p>
+                <ul class="service-features">
+                    <li>Tax-loss harvesting strategies</li>
+                    <li>Charitable giving optimization</li>
+                    <li>Trust and estate tax planning</li>
+                    <li>Business succession planning</li>
+                    <li>Cross-border tax considerations</li>
+                </ul>
+            </div>
+
+            <div class="service-card">
+                <h3>Estate Planning</h3>
+                <p>Preserve your legacy and ensure your wealth transfers according to your wishes.</p>
+                <ul class="service-features">
+                    <li>Will and trust document preparation</li>
+                    <li>Beneficiary designation review</li>
+                    <li>Wealth transfer strategies</li>
+                    <li>Family governance structures</li>
+                    <li>Philanthropic legacy planning</li>
+                </ul>
+            </div>
+
+            <div class="service-card">
+                <h3>Risk Management</h3>
+                <p>Protect what you've built with comprehensive insurance and risk mitigation strategies.</p>
+                <ul class="service-features">
+                    <li>Life insurance planning</li>
+                    <li>Disability income protection</li>
+                    <li>Umbrella liability coverage</li>
+                    <li>Long-term care insurance</li>
+                    <li>Property and casualty review</li>
+                </ul>
+            </div>
+
+            <div class="service-card">
+                <h3>Concierge Services</h3>
+                <p>Premium lifestyle management services for our wealth management clients.</p>
+                <ul class="service-features">
+                    <li>Bill pay and account aggregation</li>
+                    <li>Real estate and mortgage advisory</li>
+                    <li>Art and collectibles insurance</li>
+                    <li>Travel and lifestyle concierge</li>
+                    <li>Family office coordination</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="approach-section">
+        <div class="section-intro">
+            <div class="section-label">Our Process</div>
+            <h2 class="section-title">How We Work</h2>
+            <p class="section-description">Our disciplined approach ensures every decision is aligned with your long-term objectives.</p>
+        </div>
+
+        <div class="approach-grid">
+            <div class="approach-card">
+                <div class="approach-number">1</div>
+                <h3>Discovery</h3>
+                <p>We begin by understanding your complete financial picture, goals, values, and concerns through comprehensive consultation.</p>
+            </div>
+
+            <div class="approach-card">
+                <div class="approach-number">2</div>
+                <h3>Strategy</h3>
+                <p>Our team develops a customized wealth management strategy tailored to your unique situation and aspirations.</p>
+            </div>
+
+            <div class="approach-card">
+                <div class="approach-number">3</div>
+                <h3>Implementation</h3>
+                <p>We execute your plan with precision, coordinating all aspects of your financial life seamlessly.</p>
+            </div>
+
+            <div class="approach-card">
+                <div class="approach-number">4</div>
+                <h3>Monitoring</h3>
+                <p>Continuous oversight and performance tracking ensure your portfolio stays aligned with market conditions.</p>
+            </div>
+
+            <div class="approach-card">
+                <div class="approach-number">5</div>
+                <h3>Optimization</h3>
+                <p>Regular reviews and strategic adjustments keep your plan optimized as your life and goals evolve.</p>
+            </div>
+
+            <div class="approach-card">
+                <div class="approach-number">6</div>
+                <h3>Communication</h3>
+                <p>Transparent reporting and proactive communication keep you informed and confident in your financial future.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section">
+        <div class="section-intro">
+            <div class="section-label">Expert Guidance</div>
+            <h2 class="section-title">Meet Your Advisory Team</h2>
+            <p class="section-description">Seasoned professionals with decades of combined experience in wealth management and financial planning.</p>
+        </div>
+
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="member-image"></div>
+                <div class="member-name">Victoria Sterling</div>
+                <div class="member-title">Chief Investment Officer</div>
+                <p class="member-bio">30+ years managing institutional portfolios. Former VP at Goldman Sachs. CFA charterholder.</p>
+            </div>
+
+            <div class="team-member">
+                <div class="member-image"></div>
+                <div class="member-name">Marcus Chen</div>
+                <div class="member-title">Senior Wealth Advisor</div>
+                <p class="member-bio">Specializes in high-net-worth families and business owners. CFP and CPA credentials.</p>
+            </div>
+
+            <div class="team-member">
+                <div class="member-image"></div>
+                <div class="member-name">Elena Rodriguez</div>
+                <div class="member-title">Estate Planning Director</div>
+                <p class="member-bio">Estate and trust attorney with expertise in multi-generational wealth transfer strategies.</p>
+            </div>
+
+            <div class="team-member">
+                <div class="member-image"></div>
+                <div class="member-name">James Morrison</div>
+                <div class="member-title">Tax Strategy Advisor</div>
+                <p class="member-bio">Former Big Four tax partner specializing in complex wealth structures and optimization.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Begin Your Wealth Journey</h2>
+            <p>Schedule a private consultation with our wealth management team to discuss your financial goals.</p>
+            <a href="#" class="btn-primary">Schedule Consultation</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2024 Brightstream Bank. All rights reserved. Member FDIC.</p>
+            <ul class="footer-links">
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+                <li><a href="#">Security</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+    </footer>
+
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="accountModal">
+        <div class="modal-container">
+            <button class="modal-close" id="closeModal">×</button>
+            
+            <!-- Progress Indicator -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Step 1 of 3</div>
+            </div>
+
+            <!-- Step 1: Personal Information -->
+            <div class="modal-step active" id="step1">
+                <h2 class="modal-title">Let's Get Started</h2>
+                <p class="modal-subtitle">Tell us a bit about yourself</p>
+                
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email address">
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-modal-primary" id="step1Next">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Account Type -->
+            <div class="modal-step" id="step2">
+                <h2 class="modal-title">Choose Your Account</h2>
+                <p class="modal-subtitle">Select the account type that suits your needs</p>
+                
+                <div class="form-group">
+                    <label for="accountType">Account Type</label>
+                    <select id="accountType">
+                        <option value="">Select an account type</option>
+                        <option value="current">Current Account</option>
+                        <option value="business">Business Account</option>
+                        <option value="wealth">Wealth Management</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-modal-secondary" id="step2Back">Back</button>
+                    <button class="btn-modal-primary" id="step2Next">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Consent -->
+            <div class="modal-step" id="step3">
+                <h2 class="modal-title">Almost There</h2>
+                <p class="modal-subtitle">Review and accept our terms</p>
+                
+                <div class="form-group-checkbox">
+                    <input type="checkbox" id="termsConsent">
+                    <label for="termsConsent">
+                        I agree to the <a href="#">Terms & Conditions</a> and <a href="#">Privacy Policy</a>. 
+                        I understand that Brightstream Bank will use my information to process my application 
+                        and provide me with account services.
+                    </label>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn-modal-secondary" id="step3Back">Back</button>
+                    <button class="btn-modal-primary" id="step3Submit">Submit Application</button>
+                </div>
+            </div>
+
+            <!-- Success State -->
+            <div class="modal-step" id="stepSuccess">
+                <div class="success-icon">
+                    <svg viewBox="0 0 52 52">
+                        <circle class="success-circle" cx="26" cy="26" r="25" fill="none"/>
+                        <path class="success-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+                <h2 class="modal-title">Success, welcome to Brightstream</h2>
+                <p class="modal-subtitle">Thank you for choosing us. We'll be in touch shortly to complete your account setup.</p>
+                <button class="btn-modal-primary" id="successClose">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(10,22,40,.85);backdrop-filter:blur(8px);z-index:10000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s ease}.modal-overlay.active{opacity:1;visibility:visible}.modal-container{background:var(--warm-white);border-radius:30px;width:90%;max-width:550px;padding:3rem;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.3);transform:scale(.9);transition:transform .4s ease}.modal-overlay.active .modal-container{transform:scale(1)}.modal-close{position:absolute;top:1.5rem;right:1.5rem;width:40px;height:40px;border:none;background:var(--cream);border-radius:50%;font-size:1.8rem;color:var(--midnight);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s ease;line-height:1;padding:0}.modal-close:hover{background:var(--midnight);color:var(--warm-white);transform:rotate(90deg)}.progress-container{margin-bottom:2.5rem}.progress-bar{width:100%;height:6px;background:var(--cream);border-radius:10px;overflow:hidden;margin-bottom:.8rem}.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--sage));border-radius:10px;transition:width .4s ease;width:33.33%}.progress-text{font-size:.9rem;color:var(--slate);text-align:center;font-weight:500}.modal-step{display:none;animation:fadeInStep .4s ease}.modal-step.active{display:block}@keyframes fadeInStep{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}.modal-title{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;color:var(--midnight);margin-bottom:.5rem;letter-spacing:-.5px}.modal-subtitle{font-size:1.05rem;color:var(--slate);margin-bottom:2rem;font-weight:300}.form-group{margin-bottom:1.5rem}.form-group label{display:block;font-weight:500;color:var(--midnight);margin-bottom:.6rem;font-size:.95rem}.form-group input,.form-group select{width:100%;padding:.9rem 1.2rem;border:2px solid var(--cream);border-radius:15px;font-family:'Jost',sans-serif;font-size:1rem;color:var(--midnight);background:var(--warm-white);transition:all .3s ease;outline:none}.form-group input:focus,.form-group select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.1)}.form-group select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%230a1628' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1.2rem center;padding-right:3rem}.form-group-checkbox{margin-bottom:2rem;display:flex;gap:1rem;align-items:flex-start}.form-group-checkbox input[type=checkbox]{width:24px;height:24px;min-width:24px;border:2px solid var(--cream);border-radius:6px;cursor:pointer;margin-top:.2rem;accent-color:var(--gold)}.form-group-checkbox label{font-size:.9rem;color:var(--slate);line-height:1.6;cursor:pointer;font-weight:300}.form-group-checkbox label a{color:var(--gold);text-decoration:none;font-weight:500}.form-group-checkbox label a:hover{text-decoration:underline}.modal-actions{display:flex;gap:1rem;margin-top:2rem}.btn-modal-primary,.btn-modal-secondary{flex:1;padding:1rem 2rem;border:none;border-radius:50px;font-family:'Jost',sans-serif;font-size:1rem;font-weight:500;cursor:pointer;transition:all .3s ease;letter-spacing:.3px}.btn-modal-primary{background:var(--gold);color:var(--midnight);box-shadow:0 8px 25px rgba(212,175,55,.3)}.btn-modal-primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(212,175,55,.4)}.btn-modal-secondary{background:var(--cream);color:var(--midnight)}.btn-modal-secondary:hover{background:var(--midnight);color:var(--warm-white)}#stepSuccess{text-align:center;padding:2rem 0}.success-icon{width:100px;height:100px;margin:0 auto 2rem}.success-icon svg{width:100%;height:100%}.success-circle{stroke:#4ade80;stroke-width:2;stroke-dasharray:166;stroke-dashoffset:166;animation:strokeCircle .6s ease forwards}.success-check{stroke:#4ade80;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:strokeCheck .4s ease forwards .4s}@keyframes strokeCircle{to{stroke-dashoffset:0}}@keyframes strokeCheck{to{stroke-dashoffset:0}}#stepSuccess .modal-title{color:#16a34a;margin-bottom:1rem}#stepSuccess .btn-modal-primary{max-width:250px;margin:2rem auto 0}@media (max-width:768px){.modal-container{padding:2rem 1.5rem;width:95%}.modal-title{font-size:1.8rem}.modal-actions{flex-direction:column}}
+    </style>
+
+    <script>
+        const modal=document.getElementById('accountModal'),closeBtn=document.getElementById('closeModal'),progressFill=document.getElementById('progressFill'),progressText=document.getElementById('progressText');let currentStep=1;function openModal(){modal.classList.add('active'),document.body.style.overflow='hidden',resetModal()}function closeModal(){modal.classList.remove('active'),document.body.style.overflow='',resetModal()}function resetModal(){currentStep=1,showStep(1),updateProgress()}function showStep(e){document.querySelectorAll('.modal-step').forEach(e=>e.classList.remove('active')),document.getElementById('step'+e).classList.add('active'),currentStep=e,updateProgress()}function updateProgress(){const e=currentStep/3*100;progressFill.style.width=e+'%',progressText.textContent='Step '+currentStep+' of 3','Success'===currentStep?document.querySelector('.progress-container').style.display='none':document.querySelector('.progress-container').style.display='block'}document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('.btn-primary, .nav-cta, .product-cta, a[href="#"]:not(.footer-links a):not(.product-link):not(.article-link)').forEach(e=>{const t=e.textContent.toLowerCase();(t.includes('open account')||t.includes('get started')||t.includes('open your account')||t.includes('start saving')||t.includes('apply now')||e.classList.contains('nav-cta'))&&e.addEventListener('click',function(e){e.preventDefault(),openModal()})}),closeBtn.addEventListener('click',closeModal),document.getElementById('step1Next').addEventListener('click',function(){showStep(2)}),document.getElementById('step2Back').addEventListener('click',function(){showStep(1)}),document.getElementById('step2Next').addEventListener('click',function(){showStep(3)}),document.getElementById('step3Back').addEventListener('click',function(){showStep(2)}),document.getElementById('step3Submit').addEventListener('click',function(){currentStep='Success',showStep('Success')}),document.getElementById('successClose').addEventListener('click',function(){closeModal()})});
+
+        const mobileMenuBtn=document.getElementById('mobileMenuBtn'),mobileMenu=document.getElementById('mobileMenu'),mobileMenuClose=document.getElementById('mobileMenuClose');mobileMenuBtn.addEventListener('click',function(){mobileMenuBtn.classList.toggle('active'),mobileMenu.classList.toggle('active'),document.body.style.overflow=mobileMenu.classList.contains('active')?'hidden':''}),mobileMenuClose.addEventListener('click',function(){mobileMenuBtn.classList.remove('active'),mobileMenu.classList.remove('active'),document.body.style.overflow=''}),document.querySelectorAll('.mobile-menu-links a').forEach(e=>{e.addEventListener('click',function(){mobileMenuBtn.classList.remove('active'),mobileMenu.classList.remove('active'),document.body.style.overflow=''})});
+    </script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+fragment Divider on Divider {
+    Style
+}

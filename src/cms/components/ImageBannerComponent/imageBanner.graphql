@@ -1,0 +1,19 @@
+fragment ImageBannerFragment on ImageBanner {
+  Heading
+  SubHeading
+  Image {
+    ...ContentUrl
+  }
+  Links {
+    url {
+      default
+    }
+    text
+    title
+    target
+  }
+  _metadata {
+    key
+    displayName
+  }
+}

@@ -1,0 +1,120 @@
+query GetExperienceByPath($path: String!, $loc: [Locales]) {
+  _Experience(
+    where: { _metadata: { url: { default: { eq: $path } } } }
+    locale: $loc
+  ) {
+    items {
+      ... on BlankExperience {
+        _metadata {
+          key
+          displayName
+          types
+          version
+          url {
+            default
+          }
+        }
+        PageSettings {
+          PageHeadScripts
+          PageBodyScripts
+        }
+        composition {
+          grids: nodes {
+            ...CompositionNodeFull
+          }
+        }
+      }
+    }
+  }
+}
+
+fragment CompositionNodeFull on ICompositionNode {
+  key
+  displayName
+  displayTemplateKey
+  nodeType
+  displaySettings {
+    key
+    value
+  }
+  ... on ICompositionStructureNode {
+    nodes {
+      key
+      displayName
+      displayTemplateKey
+      nodeType
+      displaySettings {
+        key
+        value
+      }
+      ... on ICompositionStructureNode {
+        nodes {
+          key
+          displayName
+          displayTemplateKey
+          nodeType
+          displaySettings {
+            key
+            value
+          }
+          ... on ICompositionStructureNode {
+            nodes {
+              key
+              displayName
+              displayTemplateKey
+              nodeType
+              displaySettings {
+                key
+                value
+              }
+              ... on ICompositionComponentNode {
+                component {
+                  ...ElementData
+                }
+              }
+            }
+          }
+          ... on ICompositionComponentNode {
+            component {
+              ...ElementData
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+# Element data fragment - includes all component type fragments
+# IMPORTANT: Add new component fragments here when creating new components!
+fragment ElementData on _IElement {
+  _metadata {
+    key
+    types
+    displayName
+  }
+  ...Hero
+  ...Card
+  ...Grid
+  ...CallToAction
+  ...Carousel
+  ...Collapse
+  ...Button
+  ...ImageComponent
+  ...Text
+  ...Paragraph
+  ...Divider
+  ...Testimonial
+  ...Stats
+  ...ButtonGroup
+  ...HtmlBlock
+  ...ImageBanner
+  ...TrustSection
+  ...ComparisonTable
+  ...WealthServiceCard
+  ...ApproachStep
+  ...TeamMember
+  ...ArticleHero
+  ...ArticleBody
+  ...ArticleAuthor
+}

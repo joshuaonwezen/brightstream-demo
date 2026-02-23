@@ -1,0 +1,27 @@
+fragment ComparisonTable on ComparisonTable {
+  SectionLabel
+  Heading
+  SubHeading
+  Column1Title
+  Column2Title
+  Column3Title
+  Column4Title
+  Row1Feature
+  Row1Values
+  Row2Feature
+  Row2Values
+  Row3Feature
+  Row3Values
+  Row4Feature
+  Row4Values
+  Row5Feature
+  Row5Values
+  Row6Feature
+  Row6Values
+  Row7Feature
+  Row7Values
+  _metadata {
+    key
+    displayName
+  }
+}

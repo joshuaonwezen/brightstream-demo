@@ -1,0 +1,11 @@
+fragment Collapse on Collapse {
+    Heading
+    Items {
+        ... on CollapseItem {
+            Title
+            Body {
+                html
+            }
+        }
+    }
+}

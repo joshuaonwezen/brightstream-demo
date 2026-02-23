@@ -1,0 +1,47 @@
+---
+/**
+ * Component Renderer - Standalone component preview for Visual Builder
+ * Renders a single component in isolation (not within Experience composition)
+ * Used when CMS previews individual components
+ *
+ * NOTE: communicationinjector.js is loaded by preview.astro, NOT here
+ */
+import { getOptimizelySdk } from '../../graphql/getSdk';
+import type { ContentPayload } from '../../graphql/shared/ContentPayload';
+import ComponentPreviewLayout from '../../layouts/ComponentPreviewLayout.astro';
+import Components from './_Components.astro';
+import { isEditContext } from '../../lib/preview/utils';
+
+export interface Props {
+  data: ContentPayload;
+}
+
+const { data: contentPayload } = Astro.props;
+
+// Detect CMS edit mode for conditional data-epi-* attributes
+const isCmsEdit = isEditContext(Astro.url);
+
+// Fetch isolated component data using componentById query
+const optiResponse = await getOptimizelySdk(contentPayload).componentById({
+  key: contentPayload.key,
+  loc: contentPayload.loc,
+  ver: contentPayload.ver,
+});
+
+// Use array access since our query aliases items
+const rawItem = optiResponse?._Content?.item?.[0];
+const component = { component: rawItem || null };
+---
+
+<ComponentPreviewLayout>
+  {rawItem ? (
+    <div data-epi-block-id={isCmsEdit && contentPayload.key || undefined}>
+      <Components contentPayload={contentPayload} data={component} />
+    </div>
+  ) : (
+    <div class="p-8 text-center">
+      <p class="text-lg text-gray-600">Component not found</p>
+      <p class="text-sm text-gray-400 mt-2">Key: {contentPayload.key}</p>
+    </div>
+  )}
+</ComponentPreviewLayout>

@@ -1,0 +1,109 @@
+---
+/**
+ * ImageBanner CMS Component - Brightstream Design
+ * Parallax image section with text overlay
+ *
+ * Features fixed background attachment for parallax, gradient overlay
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const heading = element?.Heading || '';
+const subHeading = element?.SubHeading || '';
+const imageUrl = element?.Image?.url?.default || '';
+const links = element?.Links || [];
+
+// Display settings - explicitly check for empty/falsy values
+const height = settings['height'] || 'medium';
+const textPlacement = settings['textPlacement'] || 'center';
+const overlayStyle = settings['overlayStyle'] || 'gradient';
+const parallaxEffect = settings['parallaxEffect'] !== 'no';
+
+// Height classes - design uses 70vh for image banner
+const heightClasses: Record<string, string> = {
+  small: 'h-[50vh]',
+  medium: 'h-[70vh]',  // EXACT: design line 367
+  large: 'h-[90vh]',
+};
+
+// Text placement classes
+const placementClasses: Record<string, string> = {
+  left: 'items-start text-left',
+  center: 'items-center text-center',
+  right: 'items-end text-right',
+  none: 'hidden',
+};
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<section
+  class={`relative ${heightClasses[height]} flex items-center overflow-hidden`}
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  {/* Background image with parallax - pointer-events-none for on-page editing */}
+  {imageUrl && (
+    <div
+      class={`absolute inset-0 bg-cover bg-center pointer-events-none ${parallaxEffect ? 'bg-fixed' : ''}`}
+      style={`background-image: url('${imageUrl}');`}
+    />
+  )}
+
+  {/* Overlay - pointer-events-none for on-page editing
+       design line 368: rgba(10, 22, 40, 0.3) uniform overlay */}
+  {overlayStyle !== 'none' && (
+    <div
+      class="absolute inset-0 pointer-events-none"
+      style={overlayStyle === 'solid' ? 'background: rgba(10, 22, 40, 0.6);' : 'background: rgba(10, 22, 40, 0.3);'}
+    />
+  )}
+
+  {/* Content - z-20 to ensure it's above all overlays */}
+  {textPlacement !== 'none' && (heading || subHeading || links.length > 0) && (
+    <div class={`container mx-auto px-6 relative z-20 flex flex-col ${placementClasses[textPlacement]}`}>
+      <div class={`${textPlacement === 'center' ? 'max-w-2xl' : 'max-w-xl'}`}>
+        {heading && (
+          <h2 class="text-section-title font-heading font-bold text-warm-white mb-6 tracking-tight" data-epi-edit={isCmsEdit ? "Heading" : undefined}>
+            {heading}
+          </h2>
+        )}
+
+        {subHeading && (
+          <p class="text-[1.3rem] font-light text-warm-white/95" data-epi-edit={isCmsEdit ? "SubHeading" : undefined}>
+            {subHeading}
+          </p>
+        )}
+
+        {links.length > 0 && (
+          <div class={`flex flex-wrap gap-4 ${textPlacement === 'center' ? 'justify-center' : textPlacement === 'right' ? 'justify-end' : 'justify-start'}`}>
+            {links.map((link: any, index: number) => {
+              const href = link?.url?.default || '#';
+              const text = link?.text || link?.title || 'Learn More';
+              const target = link?.target || undefined;
+              const btnClass = index === 0 ? 'btn-gold' : 'btn-secondary-outline';
+              return (
+                <a href={href} target={target} class={btnClass}>
+                  {text}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+</section>

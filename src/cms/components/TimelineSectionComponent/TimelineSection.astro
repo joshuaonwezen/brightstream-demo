@@ -1,0 +1,282 @@
+---
+/**
+ * TimelineSection CMS Component - Brightstream Design
+ * Milestones timeline with year markers for About page
+ *
+ * CSS values preserved from design/Brightstream-bank/about.html:
+ * - .timeline-section: padding: 6rem 5%, max-width: 1000px
+ * - .timeline-item: grid 150px 1fr, gap: 3rem, mb 4rem
+ * - .timeline-item:before: vertical line, left: 75px, width: 2px, bg cream
+ * - .timeline-year: Playfair 3rem bold gold, text-align right
+ * - .timeline-year:after: 20px circle, gold, border 4px warm-white
+ * - .timeline-content h3: Playfair 1.8rem semibold midnight, mb 1rem
+ * - .timeline-content p: slate, line-height 1.8, font-weight 300
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const sectionLabel = element?.SectionLabel || '';
+const heading = element?.Heading || '';
+const description = element?.Description || '';
+
+// Build milestones array from inline properties (up to 6 milestones)
+interface MilestoneItem {
+  year: string;
+  title: string;
+  description: string;
+}
+
+const milestones: MilestoneItem[] = [];
+if (element?.Milestone1Year) {
+  milestones.push({
+    year: element.Milestone1Year || '',
+    title: element.Milestone1Title || '',
+    description: element.Milestone1Description || '',
+  });
+}
+if (element?.Milestone2Year) {
+  milestones.push({
+    year: element.Milestone2Year || '',
+    title: element.Milestone2Title || '',
+    description: element.Milestone2Description || '',
+  });
+}
+if (element?.Milestone3Year) {
+  milestones.push({
+    year: element.Milestone3Year || '',
+    title: element.Milestone3Title || '',
+    description: element.Milestone3Description || '',
+  });
+}
+if (element?.Milestone4Year) {
+  milestones.push({
+    year: element.Milestone4Year || '',
+    title: element.Milestone4Title || '',
+    description: element.Milestone4Description || '',
+  });
+}
+if (element?.Milestone5Year) {
+  milestones.push({
+    year: element.Milestone5Year || '',
+    title: element.Milestone5Title || '',
+    description: element.Milestone5Description || '',
+  });
+}
+if (element?.Milestone6Year) {
+  milestones.push({
+    year: element.Milestone6Year || '',
+    title: element.Milestone6Title || '',
+    description: element.Milestone6Description || '',
+  });
+}
+
+// CMS edit mode
+const blockId = nodeKey;
+---
+
+<!--
+  Structure matches: design/Brightstream-bank/about.html .timeline-section (lines 795-849)
+  CSS values preserved via exact Tailwind values and custom classes
+-->
+<section
+  class="timeline-section"
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  {/* Section intro - .section-intro: max-width 800px, text-center, mb 5rem */}
+  {(sectionLabel || heading || description) && (
+    <div class="section-intro">
+      {sectionLabel && (
+        <div class="section-label" data-epi-edit={isCmsEdit ? "SectionLabel" : undefined}>
+          {sectionLabel}
+        </div>
+      )}
+
+      {heading && (
+        <h2 class="section-title" data-epi-edit={isCmsEdit ? "Heading" : undefined}>
+          {heading}
+        </h2>
+      )}
+
+      {description && (
+        <p class="section-description" data-epi-edit={isCmsEdit ? "Description" : undefined}>
+          {description}
+        </p>
+      )}
+    </div>
+  )}
+
+  {/* Timeline Items */}
+  <div class="timeline-container">
+    {milestones.map((milestone, index) => (
+      <div class={`timeline-item ${index === milestones.length - 1 ? 'timeline-item-last' : ''}`}>
+        {/* .timeline-year: Playfair 3rem bold gold, right-aligned */}
+        <div class="timeline-year">
+          {milestone.year}
+        </div>
+
+        {/* .timeline-content */}
+        <div class="timeline-content">
+          {/* h3: Playfair 1.8rem semibold midnight, mb 1rem */}
+          <h3>{milestone.title}</h3>
+
+          {/* p: slate, line-height 1.8, font-weight 300 */}
+          <p>{milestone.description}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  {milestones.length === 0 && (
+    <div class="text-center text-slate/50 py-8">
+      No milestones configured. Add milestones in the CMS.
+    </div>
+  )}
+</section>
+
+<style>
+  /*
+   * Brightstream Timeline Section - Exact CSS from design/Brightstream-bank/about.html
+   * Lines 319-381 in design file
+   */
+
+  /* .timeline-section: padding: 6rem 5%; max-width: 1000px */
+  .timeline-section {
+    padding: 6rem 5%;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  /* .section-intro: max-width: 800px, margin: 0 auto 5rem, text-align: center */
+  .section-intro {
+    max-width: 800px;
+    margin: 0 auto 5rem;
+    text-align: center;
+  }
+
+  /* .section-label: 0.9rem, uppercase, letter-spacing: 3px, sage, font-weight: 500, mb 1rem */
+  .section-label {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--sage);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* .section-title: Playfair, clamp(2.5rem, 4vw, 3.5rem), bold, midnight, line-height: 1.2, mb 1.5rem, -1px */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: var(--midnight);
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+  }
+
+  /* .section-description: 1.15rem, slate, font-weight: 300, line-height: 1.8 */
+  .section-description {
+    font-size: 1.15rem;
+    color: var(--slate);
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  /* .timeline-item: grid 150px 1fr, gap 3rem, mb 4rem, position relative */
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 3rem;
+    margin-bottom: 4rem;
+    position: relative;
+  }
+
+  /* .timeline-item:before: vertical line */
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 75px;
+    top: 80px;
+    bottom: -60px;
+    width: 2px;
+    background: var(--cream);
+  }
+
+  /* Hide vertical line on last item */
+  .timeline-item-last::before {
+    display: none;
+  }
+
+  /* .timeline-year: Playfair 3rem bold gold, text-align right, position relative */
+  .timeline-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: right;
+    position: relative;
+  }
+
+  /* .timeline-year:after: 20px gold circle with border */
+  .timeline-year::after {
+    content: '';
+    position: absolute;
+    right: -27px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    background: var(--gold);
+    border-radius: 50%;
+    border: 4px solid var(--warm-white);
+  }
+
+  /* .timeline-content h3: Playfair 1.8rem semibold midnight, mb 1rem */
+  .timeline-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--midnight);
+    margin-bottom: 1rem;
+  }
+
+  /* .timeline-content p: slate, line-height 1.8, font-weight 300 */
+  .timeline-content p {
+    color: var(--slate);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* Responsive - mobile */
+  @media (max-width: 768px) {
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .timeline-item::before {
+      display: none;
+    }
+
+    .timeline-year {
+      text-align: left;
+    }
+
+    .timeline-year::after {
+      display: none;
+    }
+  }
+</style>

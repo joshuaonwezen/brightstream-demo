@@ -1,0 +1,122 @@
+query GetExperience($key: String!, $ver: String, $loc: [Locales]) {
+  _Experience(
+    where: { _metadata: { key: { eq: $key } } }
+    locale: $loc
+  ) {
+    item: items {
+      ... on BlankExperience {
+        _metadata {
+          key
+          displayName
+          types
+          version
+          url {
+            default
+          }
+        }
+        PageSettings {
+          PageHeadScripts
+          PageBodyScripts
+        }
+        composition {
+          grids: nodes {
+            ...CompositionNodeFull
+          }
+        }
+      }
+    }
+  }
+}
+
+# Full composition node fragment with all component data
+# Must include ElementData to fetch actual component fields (Content, Heading, etc.)
+fragment CompositionNodeFull on ICompositionNode {
+  key
+  displayName
+  displayTemplateKey
+  nodeType
+  displaySettings {
+    key
+    value
+  }
+  ... on ICompositionStructureNode {
+    nodes {
+      key
+      displayName
+      displayTemplateKey
+      nodeType
+      displaySettings {
+        key
+        value
+      }
+      ... on ICompositionStructureNode {
+        nodes {
+          key
+          displayName
+          displayTemplateKey
+          nodeType
+          displaySettings {
+            key
+            value
+          }
+          ... on ICompositionStructureNode {
+            nodes {
+              key
+              displayName
+              displayTemplateKey
+              nodeType
+              displaySettings {
+                key
+                value
+              }
+              ... on ICompositionComponentNode {
+                component {
+                  ...ElementData
+                }
+              }
+            }
+          }
+          ... on ICompositionComponentNode {
+            component {
+              ...ElementData
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+# Element data fragment - includes all component type fragments
+# IMPORTANT: Add new component fragments here for preview to work!
+fragment ElementData on _IElement {
+  _metadata {
+    key
+    types
+    displayName
+  }
+  ...Hero
+  ...Card
+  ...Grid
+  ...CallToAction
+  ...Carousel
+  ...Collapse
+  ...Button
+  ...ImageComponent
+  ...Text
+  ...Paragraph
+  ...Divider
+  ...Testimonial
+  ...Stats
+  ...ButtonGroup
+  ...HtmlBlock
+  ...ImageBanner
+  ...TrustSection
+  ...ComparisonTable
+  ...WealthServiceCard
+  ...ApproachStep
+  ...TeamMember
+  ...ArticleHero
+  ...ArticleBody
+  ...ArticleAuthor
+}

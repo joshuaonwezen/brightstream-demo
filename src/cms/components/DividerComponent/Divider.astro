@@ -1,0 +1,66 @@
+---
+/**
+ * Divider CMS Component - Story 3.10
+ * Visual separator with style variants
+ *
+ * AC 3.10.1-3.10.4: Style variants, spacing, colors
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Display settings (styling controlled via display template only)
+const style = settings['style'] || 'solid';
+const spacing = settings['spacing'] || 'medium';
+const color = settings['color'] || 'default';
+
+// Spacing classes
+const spacingClasses: Record<string, string> = {
+  small: 'my-4',
+  medium: 'my-8',
+  large: 'my-12',
+  none: 'my-0',
+};
+
+// Color classes
+const colorClasses: Record<string, string> = {
+  default: 'border-base-300',
+  light: 'border-base-200',
+  dark: 'border-shark/20',
+  accent: 'border-prism-blue',
+};
+
+// Style classes
+const styleClasses: Record<string, string> = {
+  solid: 'border-t',
+  dashed: 'border-t border-dashed',
+  dotted: 'border-t border-dotted',
+  gradient: '',
+};
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+{style === 'gradient' ? (
+  <div
+    class={`h-px gradient-prism ${spacingClasses[spacing]}`}
+    data-epi-block-id={isCmsEdit && blockId || undefined}
+  />
+) : (
+  <hr
+    class={`${styleClasses[style]} ${colorClasses[color]} ${spacingClasses[spacing]}`}
+    data-epi-block-id={isCmsEdit && blockId || undefined}
+  />
+)}

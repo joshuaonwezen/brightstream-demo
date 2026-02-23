@@ -1,0 +1,230 @@
+---
+/**
+ * Hero CMS Component - Brightstream Design
+ * Full-width hero section with parallax backgrounds, zoom animation, and scroll indicator
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  /** Composition node key for data-epi-block-id */
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Detect CMS preview mode - viewport units (vh/vw) cause infinite resize loops in Visual Builder
+const isCmsPreview = contentPayload?.preview === true;
+
+// Extract Hero properties from CMS data
+const heading = element?.Heading || '';
+const subHeading = element?.SubHeading || '';
+const body = element?.Body?.html || '';
+// Support both uploaded CMS image and external URL (HeroImageUrl is aliased ContentUrl type)
+const imageUrl = element?.Image?.url?.default || element?.HeroImageUrl?.default || '';
+const videoUrl = element?.Video?.url?.default || '';
+const links = element?.Links || [];
+
+// Display settings with defaults
+const height = settings['height'] || 'medium';
+const textPlacement = settings['textPlacement'] || 'center';
+const overlayStyle = settings['overlayStyle'] || 'none';
+const backgroundEffect = settings['backgroundEffect'] || 'zoom';
+const showScrollIndicator = settings['showScrollIndicator'] !== 'false';
+const contentAnimation = settings['contentAnimation'] || 'fadeInUp';
+
+// Height classes - design about.html: margin-top: 94px + height: 60vh
+// For CMS with background extending to top: use same height, pt-[94px] offsets content
+const heightClasses: Record<string, string> = {
+  small: 'h-[50vh]',
+  medium: 'h-[60vh]',  // about.html: height: 60vh (margin handled separately)
+  banner: 'h-[70vh]',  // Image Banner style
+  large: 'min-h-[100vh]', // Homepage hero is full screen
+};
+
+// Text placement classes
+const placementClasses: Record<string, string> = {
+  left: 'items-start text-left',
+  center: 'items-center text-center',
+  right: 'items-end text-right',
+};
+
+const containerAlignClasses: Record<string, string> = {
+  left: 'ml-0 mr-auto',
+  center: 'mx-auto',
+  right: 'ml-auto mr-0',
+};
+
+// Background effect classes
+const bgEffectClasses: Record<string, string> = {
+  none: '',
+  zoom: 'animate-slow-zoom',
+  parallax: '', // Handled via style
+};
+
+const hasMedia = videoUrl || imageUrl;
+const isLargeHero = height === 'large';
+const isBannerStyle = height === 'banner'; // Image Banner style - simpler, no animation, h2
+
+// Hero extends to top of page - background goes behind nav
+// pt-[94px] on non-large heroes ensures content is centered in visible area below nav
+---
+
+<section
+  class:list={[
+    'hero-full-bleed relative flex items-center justify-center overflow-hidden',
+    isCmsPreview ? 'py-24' : heightClasses[height],
+    !isCmsPreview && 'full-bleed',
+    !isLargeHero && !isCmsPreview && 'pt-[94px]'
+  ]}
+  data-epi-block-id={isCmsEdit && nodeKey || undefined}
+>
+  {/* Background Media - pointer-events-none to allow on-page editing */}
+  {videoUrl ? (
+    <video
+      class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+      autoplay
+      muted
+      loop
+      playsinline
+    >
+      <source src={videoUrl} type="video/mp4" />
+    </video>
+  ) : imageUrl ? (
+    <div
+      class={`absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none ${bgEffectClasses[backgroundEffect]}`}
+      style={`background-image: url('${imageUrl}'); ${backgroundEffect === 'parallax' ? 'background-attachment: fixed;' : ''}`}
+    />
+  ) : (
+    <div class="absolute inset-0 gradient-cta pointer-events-none" />
+  )}
+
+  {/* Overlay - pointer-events-none to allow on-page editing
+       Using inline styles for solid colors to ensure they render (Tailwind JIT may not detect dynamic classes)
+       Teal gradient uses CSS class from global.css */}
+  {hasMedia && overlayStyle === 'light' && (
+    <div class="absolute inset-0 pointer-events-none" style="background: rgba(10, 22, 40, 0.3);" />
+  )}
+  {hasMedia && overlayStyle === 'dark' && (
+    <div class="absolute inset-0 pointer-events-none" style="background: rgba(10, 22, 40, 0.6);" />
+  )}
+  {hasMedia && overlayStyle === 'tealGradient' && (
+    <div class="absolute inset-0 gradient-hero-overlay pointer-events-none" />
+  )}
+
+  {/* Content - z-20 to ensure it's above all overlays
+       Design about.html line 137: padding: 0 2rem (horizontal only, vertically centered via flexbox) */}
+  <div class={`relative z-20 container mx-auto px-6 lg:px-12 flex flex-col ${placementClasses[textPlacement]} ${contentAnimation === 'fadeInUp' && !isBannerStyle ? 'animate-fade-in-up' : ''}`}>
+    <div class={`${isBannerStyle ? 'max-w-[800px]' : 'max-w-4xl'} ${containerAlignClasses[textPlacement]}`}>
+      {/* Use h2 for banner style (not main hero), h1 for full-screen hero - SEO best practice */}
+      {heading && isLargeHero && (
+        <h1
+          class="text-display-hero text-warm-white mb-6 drop-shadow-lg"
+          data-epi-edit={isCmsEdit ? "Heading" : undefined}
+        >
+          {heading}
+        </h1>
+      )}
+      {heading && !isLargeHero && (
+        <h2
+          class={`${isBannerStyle ? 'text-section-title' : 'text-display-hero'} text-warm-white ${isBannerStyle ? 'mb-6' : 'mb-6'} drop-shadow-lg`}
+          data-epi-edit={isCmsEdit ? "Heading" : undefined}
+        >
+          {heading}
+        </h2>
+      )}
+
+      {subHeading && (
+        <p
+          class={`${isBannerStyle ? 'text-[1.3rem] font-light' : 'text-body-lg'} text-cream opacity-95 ${isBannerStyle ? '' : 'mb-8 max-w-2xl'} tracking-wide`}
+          data-epi-edit={isCmsEdit ? "SubHeading" : undefined}
+        >
+          {subHeading}
+        </p>
+      )}
+
+      {body && (
+        <div
+          class={`${isBannerStyle ? 'text-[1.3rem] font-light' : 'text-lg'} text-cream/80 mb-8 ${isBannerStyle ? '' : 'prose prose-invert'} max-w-none`}
+          data-epi-edit={isCmsEdit ? "Body" : undefined}
+          set:html={body}
+        />
+      )}
+
+      {links.length > 0 && (
+        <div class={`flex flex-col sm:flex-row flex-wrap gap-4 ${textPlacement === 'center' ? 'justify-center' : textPlacement === 'right' ? 'justify-end' : 'justify-start'}`}>
+          {links.map((link: any, index: number) => {
+            const href = link?.url?.default || '#';
+            const text = link?.text || link?.title || 'Learn More';
+            const target = link?.target || undefined;
+            // First button is gold primary, rest are outline
+            const btnClass = index === 0 ? 'btn-gold' : 'btn-secondary-outline';
+            // Check if this is a CTA that should open the signup modal
+            const isSignupCTA = href === '#' || href === '#signup' || href === '#open-account' ||
+                               text.toLowerCase().includes('open account') || text.toLowerCase().includes('get started');
+            return isSignupCTA ? (
+              <button
+                type="button"
+                class={btnClass}
+                data-auth-action="signup"
+              >
+                {text}
+              </button>
+            ) : (
+              <a href={href} target={target} class={btnClass}>
+                {text}
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+
+  {/* Scroll Indicator - Brightstream style bouncing arrow */}
+  {isLargeHero && showScrollIndicator && (
+    <div class="scroll-indicator">↓</div>
+  )}
+
+  {/* Decorative gradient at bottom - only for full-screen hero, not banner style */}
+  {isLargeHero && (
+    <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-midnight/50 to-transparent pointer-events-none" />
+  )}
+</section>
+
+<style>
+  /* Full-bleed hero that extends to viewport edges
+     Uses a different technique that works with absolute children:
+     Instead of left: 50% / margin-left: -50vw, we use negative margins
+     on all sides to break out of the container */
+  .hero-full-bleed.full-bleed {
+    /* Break out of container horizontally */
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    /* Cancel Section wrapper padding to extend hero to very top */
+    margin-top: -5rem;
+    margin-bottom: -5rem;
+  }
+</style>
+
+<script>
+  // Handle CTA buttons that should open the signup modal
+  document.querySelectorAll('[data-auth-action="signup"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      // Track ODP event
+      if (window.zaius) {
+        window.zaius.event('open_account_click', { source: 'hero' });
+      }
+      window.dispatchEvent(new CustomEvent('auth:open-signup'));
+    });
+  });
+</script>

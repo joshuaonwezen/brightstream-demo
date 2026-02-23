@@ -1,0 +1,24 @@
+query GetNavigationPages($loc: [Locales]) {
+  _Experience(
+    where: {
+      _metadata: {
+        url: {
+          default: { startsWith: "/" }
+        }
+      }
+    }
+    locale: $loc
+    orderBy: { _metadata: { sortOrder: ASC } }
+    limit: 20
+  ) {
+    items {
+      _metadata {
+        displayName
+        sortOrder
+        url {
+          default
+        }
+      }
+    }
+  }
+}

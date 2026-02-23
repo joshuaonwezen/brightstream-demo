@@ -1,0 +1,11 @@
+fragment Carousel on Carousel {
+    Heading
+    Items {
+        ... on Card {
+            ...Card
+        }
+        ... on Testimonial {
+            ...Testimonial
+        }
+    }
+}

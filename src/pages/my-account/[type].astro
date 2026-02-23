@@ -1,0 +1,167 @@
+---
+/**
+ * My Account Page with A/B Testing
+ * Routes: /my-account/personal, /my-account/business
+ * Supports FX-based variant resolution (V1/V2)
+ *
+ * Phase 1 Brand Alignment:
+ * - Gradient header section (midnight->teal) with AccountHeader component
+ * - Cream content section for dashboard modules
+ * - Removes gold/mustard background (was bg-primary)
+ */
+import Layout from '../../layouts/Layout.astro';
+import { resolveVariant } from '../../optimizely';
+import type { AccountType } from '../../optimizely';
+import { getOptimizelySdk } from '../../graphql/getSdk';
+import '../../design/tokens/theme.css';
+
+// Account Header (Phase 1 - Branded header section)
+import AccountHeader from '../../design/components/AccountDashboard/AccountHeader.svelte';
+
+// Import DashboardLayout for hidden SSR render (forces CSS extraction for svelte:component children)
+import DashboardLayout from '../../design/components/Dashboard/DashboardLayout.svelte';
+
+// V1 Components (Control)
+import PersonalV1 from '../../design/components/AccountDashboard/V1/Personal.astro';
+import BusinessV1 from '../../design/components/AccountDashboard/V1/Business.astro';
+
+// V2 Components (Variant)
+import PersonalV2 from '../../design/components/AccountDashboard/V2/Personal.astro';
+import BusinessV2 from '../../design/components/AccountDashboard/V2/Business.astro';
+
+// Define valid account types
+const VALID_TYPES: AccountType[] = ['personal', 'business'];
+
+// Static paths for SSG
+export function getStaticPaths() {
+  return [
+    { params: { type: 'personal' } },
+    { params: { type: 'business' } },
+  ];
+}
+
+// Get route parameter
+const { type } = Astro.params;
+
+// Validate type parameter
+if (!type || !VALID_TYPES.includes(type as AccountType)) {
+  return Astro.redirect('/404', 302);
+}
+
+const accountType = type as AccountType;
+
+// Fetch SiteSettings for Optimizely FX SDK key (locale-aware)
+const locale = Astro.currentLocale || 'en';
+let siteSettings = null;
+try {
+  const sdk = getOptimizelySdk();
+  siteSettings = await sdk.getSiteSettings({ loc: locale });
+} catch (error) {
+  console.error('[My Account] Failed to fetch SiteSettings:', error);
+}
+
+const optimizelyFxSdkKey = siteSettings?.OptimizelyFxSdkKey || null;
+
+// Debug: Log SDK key status
+if (import.meta.env.OPTIMIZELY_DEV_MODE === 'true') {
+  console.log('[My Account] SDK Key present:', !!optimizelyFxSdkKey);
+  console.log('[My Account] Account Type:', accountType);
+}
+
+// Resolve variant from FX
+// Flag: my_account_promo_banner - Controls whether promotional banner is shown
+// Variations: control (no banner) | promo_banner (with banner)
+const FLAG_KEY = 'my_account_promo_banner';
+const decision = await resolveVariant(Astro, FLAG_KEY, accountType, optimizelyFxSdkKey);
+
+// Determine which variant to render
+// Control = V1 (no banner), promo_banner = V2 (with promotional banner)
+const isV2 = decision.enabled && decision.variationKey === 'promo_banner';
+
+// Debug: Log decision
+if (import.meta.env.OPTIMIZELY_DEV_MODE === 'true') {
+  console.log('[My Account] Decision:', {
+    enabled: decision.enabled,
+    variationKey: decision.variationKey,
+    isV2,
+    reasons: decision.reasons
+  });
+}
+
+// Page metadata
+const titles: Record<AccountType, string> = {
+  personal: 'Personal Account',
+  business: 'Business Account',
+};
+
+const descriptions: Record<AccountType, string> = {
+  personal: 'View your personal account balance, transactions, and insights.',
+  business: 'Manage your business account, cash flow, and invoices.',
+};
+
+const title = titles[accountType];
+const description = descriptions[accountType];
+
+// Check if dev mode for debug panel
+const showDebugPanel = import.meta.env.OPTIMIZELY_DEV_MODE === 'true';
+---
+
+<Layout title={title} description={description}>
+  {/* Account Header Section - Branded gradient (midnight->teal) */}
+  <section class="gradient-cta pt-28 pb-12">
+    <div class="max-w-7xl mx-auto px-6">
+      <AccountHeader accountType={accountType} client:load />
+    </div>
+  </section>
+
+  {/* Dashboard Content Section - Cream background */}
+  <section class="section-cream min-h-screen py-12">
+    <div class="max-w-7xl mx-auto px-6">
+      {/* Render appropriate component based on variant and type */}
+      {/* V1 Components (Stories 10.6-10.7) */}
+      {accountType === 'personal' && !isV2 && <PersonalV1 />}
+      {accountType === 'business' && !isV2 && <BusinessV1 />}
+
+      {/* V2 Components (Stories 10.9-10.12) */}
+      {accountType === 'personal' && isV2 && <PersonalV2 />}
+      {accountType === 'business' && isV2 && <BusinessV2 />}
+    </div>
+  </section>
+
+  {/* Debug panel for development */}
+  {showDebugPanel && (
+    <div class="fixed bottom-4 right-4 p-4 bg-yellow-100 border border-yellow-400 rounded shadow-lg max-w-md">
+      <h3 class="font-bold text-yellow-900 mb-2">🔧 FX Debug Panel</h3>
+      <div class="text-xs text-yellow-900 space-y-1">
+        <div><strong>Flag:</strong> {FLAG_KEY}</div>
+        <div><strong>Account Type:</strong> {accountType}</div>
+        <div><strong>Variant:</strong> {decision.variationKey || 'control'}</div>
+        <div><strong>Enabled:</strong> {decision.enabled ? 'Yes' : 'No'}</div>
+        <div><strong>User ID:</strong> {decision.userId}</div>
+        <div><strong>Rule:</strong> {decision.ruleKey || 'none'}</div>
+        <details class="mt-2">
+          <summary class="cursor-pointer font-semibold">Reasons</summary>
+          <ul class="list-disc list-inside mt-1 pl-2">
+            {decision.reasons.map((reason) => (
+              <li>{reason}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </div>
+  )}
+
+  {/* Hidden SSR render to force CSS extraction for dynamically-rendered Svelte components */}
+  {/* These components use svelte:component which doesn't extract CSS during build */}
+  <div class="sr-only" aria-hidden="true" style="display:none!important;position:absolute;width:0;height:0;overflow:hidden;">
+    <DashboardLayout
+      accountType="personal"
+      data={{
+        profile: { firstName: '', lastName: '', email: '', id: '' },
+        accounts: [],
+        transactions: [],
+        alerts: []
+      }}
+    />
+  </div>
+</Layout>

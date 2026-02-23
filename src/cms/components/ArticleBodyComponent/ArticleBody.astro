@@ -1,0 +1,222 @@
+---
+/**
+ * ArticleBody CMS Component - Brightstream Design
+ * Rich text article content with styled typography
+ * design/Brightstream-bank/article.html lines 181-259
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract content - uses alias ArticleContent to avoid conflict with Text component's Content field
+const content = element?.ArticleContent?.html || element?.Content?.html || '';
+const backLink = element?.BackLink;
+
+// Display settings
+const showBackLink = settings['showBackLink'] || 'show';
+const maxWidth = settings['maxWidth'] || 'narrow';
+
+// Width classes
+const widthClasses: Record<string, string> = {
+  narrow: 'max-w-[800px]',
+  medium: 'max-w-[900px]',
+  wide: 'max-w-[1000px]',
+};
+
+// CMS edit mode
+const blockId = nodeKey;
+---
+
+<div class="article-body-wrapper full-bleed" data-epi-block-id={isCmsEdit && blockId || undefined}>
+  {/* Back Link */}
+  {showBackLink === 'show' && backLink && (
+    <div class={`back-link ${widthClasses[maxWidth]} mx-auto pt-8 px-8`}>
+      <a
+        href={backLink?.url?.default || '/articles'}
+        class="inline-flex items-center gap-2 text-slate no-underline font-medium transition-all duration-300 hover:text-gold hover:gap-3"
+      >
+        {/* Only add arrow if link text doesn't already start with one */}
+        {(backLink?.text || backLink?.title || 'Back to Articles').startsWith('←')
+          ? (backLink?.text || backLink?.title || 'Back to Articles')
+          : `← ${backLink?.text || backLink?.title || 'Back to Articles'}`
+        }
+      </a>
+    </div>
+  )}
+
+  {/* Article Content */}
+  <article class={`article-container ${widthClasses[maxWidth]} mx-auto py-16 px-8`}>
+    <div
+      class="article-content"
+      data-epi-edit={isCmsEdit ? "Content" : undefined}
+      set:html={content}
+    />
+  </article>
+</div>
+
+<style is:global>
+  /* Full-bleed: break out of parent container to span full viewport width
+     Uses margin-based technique that preserves coordinate system for absolute children */
+  .article-body-wrapper.full-bleed {
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+  }
+
+  /* Article typography - design/Brightstream-bank/article.html lines 188-258 */
+  .article-content {
+    font-size: 1.15rem;
+    color: var(--midnight);
+    line-height: 1.9;
+  }
+
+  .article-content p {
+    margin-bottom: 1.8rem;
+    font-weight: 300;
+  }
+
+  .article-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--midnight);
+    margin: 3rem 0 1.5rem;
+    letter-spacing: -0.5px;
+  }
+
+  .article-content h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--midnight);
+    margin: 2.5rem 0 1rem;
+  }
+
+  .article-content ul,
+  .article-content ol {
+    margin-bottom: 1.8rem;
+    padding-left: 1.5rem;
+  }
+
+  .article-content li {
+    margin-bottom: 0.8rem;
+    font-weight: 300;
+  }
+
+  .article-content blockquote {
+    border-left: 4px solid var(--gold);
+    padding: 1.5rem 2rem;
+    margin: 2.5rem 0;
+    background: var(--cream);
+    border-radius: 0 15px 15px 0;
+    font-style: italic;
+    color: var(--slate);
+  }
+
+  .article-content blockquote p {
+    margin-bottom: 0;
+    font-size: 1.2rem;
+    line-height: 1.7;
+  }
+
+  .article-content a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border-bottom: 1px solid transparent;
+  }
+
+  .article-content a:hover {
+    border-bottom-color: var(--gold);
+  }
+
+  .article-content strong {
+    font-weight: 600;
+    color: var(--midnight);
+  }
+
+  /* Highlight Box - for special callouts */
+  .article-content .highlight-box,
+  .article-content div[class*="highlight"] {
+    background: linear-gradient(135deg, var(--midnight), var(--deep-teal));
+    color: var(--warm-white);
+    padding: 2.5rem;
+    border-radius: 20px;
+    margin: 3rem 0;
+  }
+
+  .article-content .highlight-box h3,
+  .article-content div[class*="highlight"] h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin: 0 0 1.5rem 0;
+  }
+
+  .article-content .highlight-box p,
+  .article-content div[class*="highlight"] p {
+    color: var(--cream);
+    margin-bottom: 0;
+  }
+
+  .article-content .highlight-box ul,
+  .article-content div[class*="highlight"] ul {
+    margin-bottom: 0;
+    color: var(--cream);
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .article-content .highlight-box li,
+  .article-content div[class*="highlight"] li {
+    color: var(--cream);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(248, 246, 241, 0.15);
+    font-weight: 300;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .article-content .highlight-box li:last-child,
+  .article-content div[class*="highlight"] li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .article-content .highlight-box li:first-child,
+  .article-content div[class*="highlight"] li:first-child {
+    padding-top: 0;
+  }
+
+  .article-content .highlight-box li strong,
+  .article-content div[class*="highlight"] li strong {
+    color: var(--warm-white);
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .article-container {
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    .article-content {
+      font-size: 1.05rem;
+    }
+
+    .article-content h2 {
+      font-size: 1.8rem;
+    }
+  }
+</style>

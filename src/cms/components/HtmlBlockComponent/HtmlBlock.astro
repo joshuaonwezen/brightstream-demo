@@ -1,0 +1,55 @@
+---
+/**
+ * HtmlBlock CMS Component
+ *
+ * Allows custom HTML/CSS blocks for reusable visual elements.
+ * Perfect for:
+ * - Phone mockups with app UI
+ * - Decorative elements
+ * - Custom animations
+ * - Any visual that's hard to build with standard components
+ *
+ * The HTML content supports Tailwind classes and can include
+ * inline styles or custom CSS via the CssStyles property.
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties - HtmlContent is a richText field
+const htmlContent = element?.HtmlContent?.html || '';
+const cssStyles = element?.CssStyles || '';
+const containerClass = settings['containerClass'] || '';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+
+// Generate a unique ID for scoped styles
+const scopeId = `html-block-${Math.random().toString(36).substring(2, 9)}`;
+---
+
+{htmlContent && (
+  <div
+    class:list={['html-block', containerClass, scopeId]}
+    data-epi-block-id={isCmsEdit && blockId || undefined}
+  >
+    {/* Scoped custom CSS */}
+    {cssStyles && (
+      <style set:html={`.${scopeId} { ${cssStyles} }`} />
+    )}
+
+    {/* Render HTML content */}
+    <Fragment set:html={htmlContent} />
+  </div>
+)}

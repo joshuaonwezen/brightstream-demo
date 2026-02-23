@@ -1,0 +1,133 @@
+---
+/**
+ * External Preview Route - Page Preview Implementation (Phase 4)
+ * Provides shareable draft preview links with token-based security
+ *
+ * URL Format: /externalpreview/en/path/to/page?ver=<version>&token=<token>
+ *
+ * Security Layers:
+ * 1. EXTERNAL_PREVIEW_ENABLED env var must be true
+ * 2. SHA-256 token must match key+version+secret
+ * 3. Content must be draft (not yet published) - optional validation
+ */
+import Layout from '../../layouts/Layout.astro';
+import Section from '../../cms/compositions/Section/Section.astro';
+import PreviewBanner from '../../components/ui/PreviewBanner.astro';
+import { getOptimizelySdk } from '../../graphql/getSdk';
+import { createContentPayload } from '../../graphql/shared/ContentPayload';
+import {
+  isExternalPreviewEnabled,
+  isValidExtPreviewToken,
+} from '../../lib/preview/utils';
+
+// Get URL path (everything after /externalpreview)
+// This path already includes locale prefix from CMS (e.g., /en/about/)
+const pagePath = '/' + (Astro.params.page || '');
+
+// Get query parameters
+const version = Astro.url.searchParams.get('ver');
+const token = Astro.url.searchParams.get('token');
+
+// Get locale from Astro i18n or query param fallback
+const locale = Astro.currentLocale || Astro.url.searchParams.get('loc') || 'en';
+
+// Security Layer 1: Check if external preview is enabled globally
+if (!isExternalPreviewEnabled()) {
+  console.warn('[ExternalPreview] External preview is disabled');
+  return new Response('Not Found', { status: 404 });
+}
+
+// Validate required parameters
+if (!version || !token) {
+  console.warn('[ExternalPreview] Missing required parameters: ver or token');
+  return new Response('Not Found', { status: 404 });
+}
+
+// First, fetch the experience by path to get the content key
+// We need the key to validate the token
+const tempPayload = createContentPayload({
+  key: '', // Will be populated after fetch
+  locale,
+  preview: true,
+  ctx: 'ext_preview',
+});
+
+const sdk = getOptimizelySdk(tempPayload);
+
+// Fetch by path - locale is embedded in the path from CMS preview URL
+const pathResponse = await sdk.getExperienceByPath({ path: pagePath });
+
+const experience = pathResponse?._Experience?.items?.[0];
+
+if (!experience) {
+  console.warn('[ExternalPreview] Experience not found for path:', pagePath);
+  return new Response('Not Found', { status: 404 });
+}
+
+// Extract content key from the experience
+const contentKey = experience?._metadata?.key;
+
+if (!contentKey) {
+  console.warn('[ExternalPreview] No content key in experience metadata');
+  return new Response('Not Found', { status: 404 });
+}
+
+// Security Layer 2: Validate SHA-256 token
+const isValidToken = await isValidExtPreviewToken(contentKey, version, token);
+
+if (!isValidToken) {
+  console.warn('[ExternalPreview] Invalid token for key:', contentKey);
+  return new Response('Not Found', { status: 404 });
+}
+
+// Create content payload for external preview with proper context
+const contentPayload = createContentPayload({
+  key: contentKey,
+  locale,
+  version,
+  preview: true,
+  ctx: 'ext_preview',
+  types: experience?._metadata?.types || [],
+});
+
+// Extract grids and page metadata
+const grids = experience?.composition?.grids || [];
+const title = experience?._metadata?.displayName || 'Preview';
+const description = '';
+
+// Page settings (scripts)
+const pageSettings = experience?.PageSettings;
+---
+
+<Layout
+  title={`Draft Preview: ${title}`}
+  description={description}
+  pageHeadScripts={pageSettings?.PageHeadScripts}
+  pageBodyScripts={pageSettings?.PageBodyScripts}
+  locale={locale}
+>
+  <!-- Preview Banner for external preview mode -->
+  <PreviewBanner mode="ext_preview" />
+
+  <div class="preview-content">
+    {grids.map((grid: any) => (
+      <Section contentPayload={contentPayload} grid={grid} />
+    ))}
+
+    {grids.length === 0 && (
+      <section class="min-h-[50vh] flex items-center justify-center">
+        <div class="text-center px-4">
+          <p class="text-shark/50">No content sections in this experience.</p>
+          <p class="text-xs text-shark/30 mt-2">Path: {pagePath}</p>
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  :global(body) {
+    /* Add padding for preview banner */
+    padding-top: 44px;
+  }
+</style>

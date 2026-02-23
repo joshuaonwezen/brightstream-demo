@@ -1,0 +1,25 @@
+---
+/**
+ * My Account Dashboard CMS Component - Story 2.6 (Placeholder)
+ * Will be fully implemented in Epic 5 (uses localStorage)
+ */
+interface Props {
+  data: any;
+  contentPayload?: any;
+}
+
+const { data, contentPayload } = Astro.props;
+const element = data?.component || data?.element;
+const displayName = element?._metadata?.displayName || 'My Account Dashboard';
+---
+
+<div class="p-8 bg-accent/10 rounded-lg border border-accent/20">
+  <div class="text-center">
+    <svg class="w-12 h-12 mx-auto text-accent mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+    </svg>
+    <p class="text-xs text-accent font-mono mb-2">MyAccountDashboardComponent</p>
+    <p class="font-semibold text-shark">{displayName}</p>
+    <p class="text-xs text-shark/50 mt-1">Epic 5 - Uses client:load</p>
+  </div>
+</div>

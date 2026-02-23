@@ -1,0 +1,24 @@
+---
+/**
+ * V1 Personal Account Dashboard
+ * Control variant for My Account A/B test (NO promotional banner)
+ * Phase 2: Config-driven dashboard with shared modules
+ */
+import { DashboardContainer } from '../../Dashboard';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<section class:list={['v1-personal-dashboard', className]}>
+  <DashboardContainer accountType="personal" client:load />
+</section>
+
+<style>
+  .v1-personal-dashboard {
+    /* Light theme - no special styling needed */
+  }
+</style>

@@ -1,0 +1,13 @@
+fragment StorySection on StorySection {
+  Heading
+  Body {
+    html
+  }
+  Image {
+    ...ContentUrl
+  }
+  _metadata {
+    key
+    displayName
+  }
+}

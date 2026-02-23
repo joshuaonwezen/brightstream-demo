@@ -1,0 +1,8 @@
+fragment Testimonial on Testimonial {
+    Quote
+    Author
+    AuthorTitle
+    AuthorImage {
+        ...ContentUrl
+    }
+}

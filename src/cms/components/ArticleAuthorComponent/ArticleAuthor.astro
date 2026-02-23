@@ -1,0 +1,139 @@
+---
+/**
+ * ArticleAuthor CMS Component - Brightstream Design
+ * Author bio section with avatar and social share buttons
+ * design/Brightstream-bank/article.html lines 290-378
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract content
+const name = element?.Name || '';
+const initials = element?.Initials || name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+const title = element?.Title || '';
+const bio = element?.Bio || '';
+const imageUrl = element?.Image?.url?.default || '';
+
+// Display settings
+const showShareButtons = settings['showShareButtons'] || 'show';
+
+// CMS edit mode
+const blockId = nodeKey;
+---
+
+<div
+  class="article-author-wrapper full-bleed"
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <div class="max-w-[800px] mx-auto px-8">
+  {/* Author Section */}
+  <div class="author-section flex items-center gap-6 p-10 bg-cream rounded-[20px] my-16">
+    {/* Avatar - either image or initials */}
+    {imageUrl ? (
+      <img
+        src={imageUrl}
+        alt={name}
+        class="author-avatar w-20 h-20 rounded-full object-cover flex-shrink-0"
+      />
+    ) : (
+      <div class="author-avatar w-20 h-20 rounded-full bg-gradient-to-br from-gold to-sage flex items-center justify-center font-heading text-[2rem] font-bold text-warm-white flex-shrink-0">
+        {initials}
+      </div>
+    )}
+
+    <div class="author-info">
+      {name && (
+        <h4
+          class="font-heading text-[1.3rem] font-semibold text-midnight mb-1"
+          data-epi-edit={isCmsEdit ? "Name" : undefined}
+        >
+          {name}
+        </h4>
+      )}
+      {title && (
+        <div
+          class="author-title text-[0.95rem] text-gold font-medium mb-2"
+          data-epi-edit={isCmsEdit ? "Title" : undefined}
+        >
+          {title}
+        </div>
+      )}
+      {bio && (
+        <p
+          class="text-[0.95rem] text-slate font-light leading-relaxed m-0"
+          data-epi-edit={isCmsEdit ? "Bio" : undefined}
+        >
+          {bio}
+        </p>
+      )}
+    </div>
+  </div>
+
+  {/* Share Section */}
+  {showShareButtons === 'show' && (
+    <div class="share-section flex items-center justify-between pt-10 border-t border-cream flex-wrap gap-6">
+      <span class="share-label font-medium text-midnight">Share this article</span>
+      <div class="share-buttons flex gap-4">
+        <a href="#" class="share-btn" aria-label="Share on Facebook">f</a>
+        <a href="#" class="share-btn" aria-label="Share on Twitter">X</a>
+        <a href="#" class="share-btn" aria-label="Share on LinkedIn">in</a>
+        <a href="#" class="share-btn" aria-label="Share via Email">@</a>
+      </div>
+    </div>
+  )}
+  </div>
+</div>
+
+<style>
+  /* Full-bleed: break out of parent container to span full viewport width
+     Uses margin-based technique that preserves coordinate system for absolute children */
+  .article-author-wrapper.full-bleed {
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+  }
+
+  .share-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--midnight);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .share-btn:hover {
+    background: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  @media (max-width: 768px) {
+    .author-section {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .share-section {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>

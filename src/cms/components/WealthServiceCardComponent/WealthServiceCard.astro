@@ -1,0 +1,132 @@
+---
+/**
+ * WealthServiceCard CMS Component - Brightstream Design
+ * Dark gradient service cards with feature lists from wealth.html
+ * design/Brightstream-bank/wealth.html lines 224-271
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  /** Composition node key for data-epi-block-id */
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const heading = element?.Heading || '';
+const description = element?.Description || '';
+const features = element?.Features?.html || '';
+
+// Display settings
+const hoverEffect = settings['hoverEffect'] || 'lift';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<article
+  class={`wealth-service-card group ${hoverEffect === 'none' ? 'no-hover' : ''}`}
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  {/* Decorative gold radial gradient - design line 240-249 */}
+  <div class="service-card-glow" aria-hidden="true" />
+
+  {heading && (
+    <h3 data-epi-edit={isCmsEdit ? "Heading" : undefined}>{heading}</h3>
+  )}
+
+  {description && (
+    <p data-epi-edit={isCmsEdit ? "Description" : undefined}>{description}</p>
+  )}
+
+  {features && (
+    <ul class="service-features" data-epi-edit={isCmsEdit ? "Features" : undefined} set:html={features} />
+  )}
+</article>
+
+<style>
+  /* Wealth Service Card - design/Brightstream-bank/wealth.html lines 224-271 */
+  .wealth-service-card {
+    background: linear-gradient(135deg, var(--midnight), var(--deep-teal));
+    padding: 3.5rem 3rem;
+    border-radius: 25px;
+    color: var(--warm-white);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wealth-service-card:not(.no-hover):hover {
+    transform: translateY(-10px);
+    box-shadow: 0 30px 60px rgba(10, 22, 40, 0.3);
+  }
+
+  /* Decorative gold radial gradient - design lines 240-249 */
+  .service-card-glow {
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* Heading h3 - design lines 256-262 */
+  .wealth-service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Description p - design lines 264-270 */
+  .wealth-service-card p {
+    color: var(--cream);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Feature list - design lines 272-291 */
+  .service-features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .service-features :global(li) {
+    padding: 0.6rem 0;
+    color: var(--cream);
+    font-weight: 300;
+    padding-left: 1.8rem;
+    position: relative;
+    list-style: none;
+  }
+
+  .service-features :global(li)::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 600;
+  }
+</style>

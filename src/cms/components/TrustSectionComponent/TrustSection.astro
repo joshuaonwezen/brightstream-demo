@@ -1,0 +1,320 @@
+---
+/**
+ * TrustSection CMS Component - Brightstream Design
+ * Two-column layout with image and content + stats
+ *
+ * CSS values preserved from design/Brightstream-bank/index.html:
+ * - .trust: padding: 8rem 5%, background: var(--warm-white)
+ * - .trust-grid: gap: 5rem, max-width: 1400px
+ * - .trust-image: height: 600px, border-radius: 30px, box-shadow: 0 30px 80px rgba(10,22,40,0.15)
+ * - .trust-content h2: font-size: clamp(2.5rem, 4vw, 3.5rem), margin-bottom: 2rem
+ * - .trust-content p: font-size: 1.15rem, line-height: 1.9, margin-bottom: 2rem
+ * - .trust-stats: gap: 2.5rem, margin-top: 3rem
+ * - .stat: padding: 2rem, background: var(--cream), border-radius: 20px
+ * - .stat-number: font-size: 3rem, font-weight: 700
+ * - .stat-label: font-size: 0.95rem, letter-spacing: 1px
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const sectionLabel = element?.SectionLabel || '';
+const heading = element?.Heading || '';
+const body = element?.Body?.html || '';
+const imageUrl = element?.Image?.url?.default || '';
+const links = element?.Links || [];
+
+// Build stats array (supports up to 4 stats)
+const stats: Array<{ value: string; label: string }> = [];
+if (element?.Stat1Value || element?.Stat1Label) {
+  stats.push({ value: element.Stat1Value || '', label: element.Stat1Label || '' });
+}
+if (element?.Stat2Value || element?.Stat2Label) {
+  stats.push({ value: element.Stat2Value || '', label: element.Stat2Label || '' });
+}
+if (element?.Stat3Value || element?.Stat3Label) {
+  stats.push({ value: element.Stat3Value || '', label: element.Stat3Label || '' });
+}
+if (element?.Stat4Value || element?.Stat4Label) {
+  stats.push({ value: element.Stat4Value || '', label: element.Stat4Label || '' });
+}
+
+// Display settings
+const layout = settings['layout'] || 'imageLeft';
+const statsStyle = settings['statsStyle'] || 'cards';
+const background = settings['background'] || 'white';
+
+// Background classes
+const bgClasses: Record<string, { bg: string; text: string; isDark: boolean }> = {
+  white: { bg: 'bg-warm-white', text: 'text-midnight', isDark: false },
+  cream: { bg: 'bg-cream', text: 'text-midnight', isDark: false },
+  midnight: { bg: 'bg-midnight', text: 'text-warm-white', isDark: true },
+};
+
+const bgConfig = bgClasses[background] || bgClasses.white;
+
+// Layout order
+const isImageLeft = layout === 'imageLeft';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<!--
+  Structure matches: design/Brightstream-bank/index.html .trust section (lines 1114-1142)
+  CSS values preserved via exact Tailwind values and custom classes
+-->
+<section
+  class:list={["trust-section", bgConfig.bg, bgConfig.text]}
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <!-- .trust-grid: gap: 5rem, max-width: 1400px, align-items: center -->
+  <div class:list={["trust-grid", isImageLeft ? '' : 'trust-grid-reversed']}>
+
+    {/* Image - .trust-image: 600px height, 30px radius, deep shadow with overlay */}
+    <div class="trust-image-wrapper">
+      {imageUrl && (
+        <div class="trust-image" style={`background-image: url('${imageUrl}')`}></div>
+      )}
+    </div>
+
+    {/* Content - .trust-content */}
+    <div class="trust-content">
+      {sectionLabel && (
+        <span class="trust-label" data-epi-edit={isCmsEdit ? "SectionLabel" : undefined}>
+          {sectionLabel}
+        </span>
+      )}
+
+      {/* .trust-content h2: clamp(2.5rem, 4vw, 3.5rem), font-weight: 700, margin-bottom: 2rem */}
+      {heading && (
+        <h2 class="trust-heading" data-epi-edit={isCmsEdit ? "Heading" : undefined}>
+          {heading}
+        </h2>
+      )}
+
+      {/* .trust-content p: 1.15rem, line-height: 1.9, margin-bottom: 2rem, font-weight: 300 */}
+      {body && (
+        <div class="trust-body" data-epi-edit={isCmsEdit ? "Body" : undefined} set:html={body} />
+      )}
+
+      {/* Stats Grid - Card Style (Brightstream design) */}
+      {/* .trust-stats: gap: 2.5rem, margin-top: 3rem */}
+      {stats.length > 0 && statsStyle === 'cards' && (
+        <div class="trust-stats">
+          {stats.map((stat) => (
+            <!-- .stat: padding: 2rem, background: var(--cream), border-radius: 20px -->
+            <div class="stat">
+              <!-- .stat-number: 3rem, Playfair, bold, gold -->
+              <span class="stat-number">
+                {stat.value}
+              </span>
+              <!-- .stat-label: 0.95rem, uppercase, letter-spacing: 1px -->
+              <span class="stat-label">
+                {stat.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Stats Grid - Inline Style (Legacy) */}
+      {stats.length > 0 && statsStyle === 'inline' && (
+        <div class={`grid grid-cols-${stats.length} gap-6 mb-8 pt-6 border-t ${bgConfig.isDark ? 'border-warm-white/20' : 'border-midnight/10'}`}>
+          {stats.map((stat) => (
+            <div>
+              <div class="text-3xl md:text-4xl font-heading font-bold text-gold mb-1">
+                {stat.value}
+              </div>
+              <div class={`text-sm ${bgConfig.isDark ? 'text-cream/70' : 'text-slate'}`}>
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* CTAs */}
+      {links.length > 0 && (
+        <div class="flex flex-wrap gap-4 mt-8">
+          {links.map((link: any, index: number) => {
+            const href = link?.url?.default || '#';
+            const text = link?.text || link?.title || 'Learn More';
+            const target = link?.target || undefined;
+            const btnClass = index === 0
+              ? (bgConfig.isDark ? 'btn-gold' : 'btn-midnight')
+              : (bgConfig.isDark ? 'btn-secondary-outline' : 'btn-outline-midnight');
+            return (
+              <a href={href} target={target} class={btnClass}>
+                {text}
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  /*
+   * Brightstream Trust Section - Exact CSS from design/Brightstream-bank/index.html
+   * Lines 511-578 in design file
+   */
+
+  /* .trust: padding: 8rem 5%; background: var(--warm-white) */
+  .trust-section {
+    padding: 8rem 5%;
+  }
+
+  /* .trust-grid: gap: 5rem, max-width: 1400px, align-items: center */
+  .trust-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: center;
+  }
+
+  .trust-grid-reversed {
+    direction: rtl;
+  }
+
+  .trust-grid-reversed > * {
+    direction: ltr;
+  }
+
+  /* .trust-image: height: 600px, border-radius: 30px, box-shadow, background overlay */
+  .trust-image-wrapper {
+    position: relative;
+  }
+
+  .trust-image {
+    height: 600px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 30px;
+    box-shadow: 0 30px 80px rgba(10, 22, 40, 0.15);
+    position: relative;
+  }
+
+  /* Subtle dark overlay like design */
+  .trust-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(10, 22, 40, 0.2), rgba(10, 22, 40, 0.2));
+    border-radius: 30px;
+  }
+
+  /* .trust-content h2: Playfair, clamp(2.5rem, 4vw, 3.5rem), bold, -1px letter-spacing, 2rem mb */
+  .trust-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 700;
+    color: var(--midnight);
+    margin-bottom: 2rem;
+    letter-spacing: -1px;
+    line-height: 1.2;
+  }
+
+  /* Section label - Brightstream style */
+  .trust-label {
+    display: block;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--sage);
+    margin-bottom: 1rem;
+  }
+
+  /* .trust-content p: 1.15rem, slate, line-height 1.9, mb 2rem, font-weight 300 */
+  .trust-body {
+    font-size: 1.15rem;
+    color: var(--slate);
+    line-height: 1.9;
+    font-weight: 300;
+  }
+
+  .trust-body :global(p) {
+    margin-bottom: 2rem;
+  }
+
+  .trust-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* .trust-stats: grid, 2 columns, gap 2.5rem, margin-top 3rem */
+  .trust-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  /* .stat: text-center, padding 2rem, bg cream, border-radius 20px */
+  .stat {
+    text-align: center;
+    padding: 2rem;
+    background: var(--cream);
+    border-radius: 20px;
+  }
+
+  /* .stat-number: Playfair, 3rem, bold, gold, block, mb 0.5rem */
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  /* .stat-label: 0.95rem, slate, uppercase, letter-spacing 1px */
+  .stat-label {
+    font-size: 0.95rem;
+    color: var(--slate);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Responsive - tablet */
+  @media (max-width: 1024px) {
+    .trust-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .trust-grid-reversed {
+      direction: ltr;
+    }
+  }
+
+  /* Responsive - mobile */
+  @media (max-width: 768px) {
+    .trust-section {
+      padding: 5rem 5%;
+    }
+
+    .trust-image {
+      height: 400px;
+    }
+
+    .trust-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

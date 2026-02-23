@@ -1,0 +1,47 @@
+---
+/**
+ * Column Composition - Story 2.2
+ * Renders a Visual Builder Column (contains components)
+ */
+import Components from '../../components/_Components.astro';
+import { getColumnStyles, getColumnBackground, getColumnFlexDirection } from './ColumnHelper';
+import { getGlobalStyles } from '../../shared/globalStylesHelper';
+import type { ContentPayload } from '../../../graphql/shared/ContentPayload';
+
+export interface Props {
+  column: any;
+  contentPayload: ContentPayload;
+}
+
+const { column, contentPayload } = Astro.props;
+
+// Detect CMS edit mode for conditional data-epi-* attributes
+const isCmsEdit = contentPayload?.ctx === 'edit';
+const isCmsPreview = contentPayload?.preview === true;
+
+// Get styles
+const columnStyles = getColumnStyles(column);
+const columnBackground = getColumnBackground(column);
+const columnFlexDirection = getColumnFlexDirection(column);
+const globalStyles = getGlobalStyles(column);
+
+// Get components (children nodes - these are the actual content elements)
+const components = column?.nodes || [];
+---
+
+<div
+  class:list={[
+    'vb:col',
+    'w-full',
+    !isCmsPreview && 'flex grow',
+    columnFlexDirection,
+    columnBackground,
+    ...columnStyles,
+    ...globalStyles
+  ]}
+  data-epi-block-id={isCmsEdit ? column?.key : undefined}
+>
+  {components.map((item: any) => (
+    <Components contentPayload={contentPayload} data={item} />
+  ))}
+</div>

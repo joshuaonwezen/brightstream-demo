@@ -1,0 +1,292 @@
+---
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+import PreviewBanner from '../components/ui/PreviewBanner.astro';
+import DemoBanner from '../components/ui/DemoBanner.astro';
+import AuthModal from '../components/ui/AuthModal.svelte';
+import DemoControls from '../components/ui/DemoControls.svelte';
+import OdpTracking from '../components/tracking/OdpTracking.astro';
+import '../styles/global.css';
+import type { ContentPayload } from '../graphql/shared/ContentPayload';
+import { getOptimizelySdk } from '../graphql/getSdk';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Content payload for CMS preview mode detection */
+  contentPayload?: ContentPayload;
+  /** CMS communication script URL for preview mode */
+  cmsScriptUrl?: string;
+  /** Preview delay for contentSaved event */
+  previewDelay?: number;
+  /** Page-level head scripts from PageAdminSettings */
+  pageHeadScripts?: string;
+  /** Page-level body scripts from PageAdminSettings */
+  pageBodyScripts?: string;
+  /** Locale code for i18n (defaults to Astro.currentLocale or 'en') */
+  locale?: string;
+}
+
+const {
+  title = 'Brightstream',
+  description = 'Banking Reimagined for the Modern Age',
+  contentPayload,
+  cmsScriptUrl,
+  previewDelay = 750,
+  pageHeadScripts,
+  pageBodyScripts,
+  locale: propLocale,
+} = Astro.props;
+
+// Resolve locale: prop > contentPayload > Astro.currentLocale > 'en'
+const locale = propLocale || contentPayload?.loc || Astro.currentLocale || 'en';
+
+const isPreview = Astro.cookies.get('opti-preview')?.value === 'true';
+
+// Detect if we're in CMS Visual Builder iframe (edit mode)
+const isCmsPreview = contentPayload?.preview === true;
+
+// Debug mode - add ?vb-debug=true to URL to enable visual debugging
+const isVbDebug = Astro.url.searchParams.get('vb-debug') === 'true';
+
+// Fetch SiteSettings for Optimizely integration scripts (locale-aware)
+let siteSettings = null;
+try {
+  const sdk = getOptimizelySdk(contentPayload);
+  siteSettings = await sdk.getSiteSettings({ loc: locale });
+} catch (error) {
+  console.error('[Layout] Failed to fetch SiteSettings:', error);
+}
+
+const optimizelyWebProjectId = siteSettings?.OptimizelyWebProjectId || null;
+---
+
+<!DOCTYPE html>
+<html lang={locale} data-theme="brightstream" class:list={[isCmsPreview && "cms-preview", isVbDebug && "vb-debug"]}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <title>{title} | Brightstream</title>
+
+  {/* Web Experimentation - loaded early to prevent flicker, guarded for CMS preview */}
+  {!isCmsPreview && optimizelyWebProjectId && (
+    <script src={`https://cdn.optimizely.com/js/${optimizelyWebProjectId}.js`}></script>
+  )}
+
+  {/* Global Head Scripts - from SiteSettings, guarded for CMS preview */}
+  {!isCmsPreview && siteSettings?.GlobalHeadScripts && (
+    <script is:inline set:html={siteSettings.GlobalHeadScripts} />
+  )}
+
+  {/* Page Head Scripts - from PageAdminSettings, guarded for CMS preview */}
+  {!isCmsPreview && pageHeadScripts && (
+    <script is:inline set:html={pageHeadScripts} />
+  )}
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <!-- Google Fonts: Playfair Display + Jost -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  {isCmsPreview && (
+    <style is:inline>
+      /* CMS Preview - Disable ALL flex/grow to prevent height feedback loop
+         The CMS Visual Builder measures section heights and adjusts the iframe.
+         Flex layouts cause a feedback loop where height changes trigger re-renders. */
+      html.cms-preview * {
+        flex: none !important;
+        flex-grow: 0 !important;
+        flex-shrink: 1 !important;
+        min-height: 0 !important;
+      }
+      html.cms-preview body,
+      html.cms-preview main {
+        display: block !important;
+        min-height: auto !important;
+        height: auto !important;
+      }
+    </style>
+  )}
+
+  {/* Visual Builder Debug Mode - add ?vb-debug=true to URL */}
+  {isVbDebug && (
+    <style>
+      /* ========================================
+         VISUAL BUILDER DEBUG MODE
+         Highlights composition structure with colored outlines
+         ======================================== */
+
+      /* Section (vb:grid) - Blue outline */
+      html.vb-debug .vb\:grid {
+        outline: 3px solid #3b82f6 !important;
+        outline-offset: -3px;
+        position: relative;
+      }
+      html.vb-debug .vb\:grid::before {
+        content: 'SECTION: ' attr(data-epi-block-id);
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: #3b82f6;
+        color: white;
+        font-size: 10px;
+        font-family: monospace;
+        padding: 2px 6px;
+        z-index: 9999;
+        white-space: nowrap;
+        max-width: 300px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Row (vb:row) - Green outline */
+      html.vb-debug .vb\:row {
+        outline: 2px dashed #22c55e !important;
+        outline-offset: -2px;
+        position: relative;
+        margin: 2px;
+      }
+      html.vb-debug .vb\:row::before {
+        content: 'ROW: ' attr(data-epi-block-id);
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #22c55e;
+        color: white;
+        font-size: 9px;
+        font-family: monospace;
+        padding: 1px 4px;
+        z-index: 9998;
+        white-space: nowrap;
+        max-width: 250px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Column (vb:col) - Orange outline */
+      html.vb-debug .vb\:col {
+        outline: 2px dotted #f97316 !important;
+        outline-offset: -2px;
+        position: relative;
+        margin: 1px;
+      }
+      html.vb-debug .vb\:col::before {
+        content: 'COL: ' attr(data-epi-block-id);
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        background: #f97316;
+        color: white;
+        font-size: 8px;
+        font-family: monospace;
+        padding: 1px 3px;
+        z-index: 9997;
+        white-space: nowrap;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Components with data-epi-block-id - Purple outline */
+      html.vb-debug [data-epi-block-id]:not(.vb\:grid):not(.vb\:row):not(.vb\:col) {
+        outline: 1px solid #a855f7 !important;
+        position: relative;
+      }
+
+      /* Debug info panel */
+      html.vb-debug body::after {
+        content: 'VB DEBUG MODE - Blue=Section, Green=Row, Orange=Column, Purple=Component';
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.8);
+        color: white;
+        font-size: 11px;
+        font-family: monospace;
+        padding: 8px 12px;
+        border-radius: 4px;
+        z-index: 99999;
+      }
+    </style>
+  )}
+  
+  <!-- Disable browser scroll restoration for demo controls -->
+  <script is:inline>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+  </script>
+</head>
+<body class:list={[
+  "bg-base-100",
+  !isCmsPreview && "min-h-screen flex flex-col",
+  isPreview && "preview-mode pt-11"
+]}>
+  {!isCmsPreview && <DemoBanner />}
+  {isPreview && <PreviewBanner />}
+  <Header siteSettings={siteSettings} />
+  <main class:list={[!isCmsPreview && "flex-1"]}>
+    <slot />
+  </main>
+  <Footer />
+  <!-- Global Auth Modal (listens for auth:open-login and auth:open-signup events) -->
+  <!-- Using client:only to skip SSR since this is purely client-side -->
+  <AuthModal client:only="svelte" />
+
+  <!-- Demo Controls Panel - for persona switching and demo reset -->
+  <DemoControls client:load />
+
+  {/* ODP Tracking - only enabled when not in CMS preview mode */}
+  <OdpTracking
+    odpPublicKey={siteSettings?.OdpPublicKey}
+    isEnabled={!isCmsPreview}
+  />
+
+  {/* Article Click Tracking - tracks clicks on article cards */}
+  <script>
+    // Track article card clicks in ODP
+    document.addEventListener('click', (e) => {
+      const card = (e.target as HTMLElement).closest('[data-track-article]');
+      if (card && (window as any).zaius) {
+        const title = card.getAttribute('data-article-title') || '';
+        const category = card.getAttribute('data-article-category') || '';
+        const url = card.getAttribute('data-article-url') || '';
+
+        (window as any).zaius.event('content', {
+          action: 'click',
+          content_type: 'article',
+          content_title: title,
+          content_category: category,
+          content_url: url,
+          campaign: `Article Click: ${title}`,
+        });
+      }
+    });
+  </script>
+
+  {/* CMS Preview Scripts - must be inside body for proper loading */}
+  {isCmsPreview && cmsScriptUrl && (
+    <>
+      <script src={cmsScriptUrl} is:inline></script>
+      <script is:inline define:vars={{ previewDelay }}>
+        window.addEventListener('optimizely:cms:contentSaved', function(event) {
+          setTimeout(function() {
+            window.location = event.detail.previewUrl;
+          }, previewDelay);
+        });
+      </script>
+    </>
+  )}
+
+  {/* Global Body Scripts - from SiteSettings, guarded for CMS preview */}
+  {!isCmsPreview && siteSettings?.GlobalBodyScripts && (
+    <script is:inline set:html={siteSettings.GlobalBodyScripts} />
+  )}
+
+  {/* Page Body Scripts - from PageAdminSettings, guarded for CMS preview */}
+  {!isCmsPreview && pageBodyScripts && (
+    <script is:inline set:html={pageBodyScripts} />
+  )}
+</body>
+</html>

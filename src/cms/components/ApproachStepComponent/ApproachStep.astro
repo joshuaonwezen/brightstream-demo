@@ -1,0 +1,87 @@
+---
+/**
+ * ApproachStep CMS Component - Brightstream Design
+ * Numbered process steps with gradient circles from wealth.html
+ * design/Brightstream-bank/wealth.html lines 293-339
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  /** Composition node key for data-epi-block-id */
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const stepNumber = element?.StepNumber || '1';
+const heading = element?.Heading || '';
+const description = element?.Description || '';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<article
+  class="approach-step"
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <div class="approach-number" data-epi-edit={isCmsEdit ? "StepNumber" : undefined}>
+    {stepNumber}
+  </div>
+
+  {heading && (
+    <h3 data-epi-edit={isCmsEdit ? "Heading" : undefined}>{heading}</h3>
+  )}
+
+  {description && (
+    <p data-epi-edit={isCmsEdit ? "Description" : undefined}>{description}</p>
+  )}
+</article>
+
+<style>
+  /* Approach Step Card - design/Brightstream-bank/wealth.html lines 306-338 */
+  .approach-step {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  /* Numbered circle - design lines 311-324 */
+  .approach-number {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--gold), var(--sage));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--warm-white);
+  }
+
+  /* Heading h3 - design lines 326-332 */
+  .approach-step h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--midnight);
+    margin-bottom: 1rem;
+  }
+
+  /* Description p - design lines 334-338 */
+  .approach-step p {
+    color: var(--slate);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+</style>

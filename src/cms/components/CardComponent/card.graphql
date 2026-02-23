@@ -1,0 +1,15 @@
+fragment Card on Card {
+    Heading
+    SubHeading
+    Body {
+        html
+    }
+    DisplayAs
+    Asset {
+        ...ContentUrl
+    }
+    ExternalImageUrl
+    Links {
+        ...LinkData
+    }
+}

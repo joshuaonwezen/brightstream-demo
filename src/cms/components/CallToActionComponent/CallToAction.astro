@@ -1,0 +1,200 @@
+---
+/**
+ * CallToAction CMS Component - Brightstream Design
+ * Conversion-focused sections with gradient background and decorative elements
+ *
+ * Features midnight-to-teal gradient, radial decorative circles, gold CTAs
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract CTA properties from CMS data
+const heading = element?.Heading || '';
+const subHeading = element?.SubHeading || '';
+const body = element?.Body?.html || '';
+const links = element?.Links || [];
+
+// Display settings
+const background = settings['background'] || 'gradient';
+const alignment = settings['alignment'] || 'center';
+const showDecorative = settings['showDecorative'] !== 'no';
+const size = settings['size'] || 'default';
+
+// Background classes - Brightstream palette
+const bgClasses: Record<string, { bg: string; text: string; isDark: boolean }> = {
+  gradient: {
+    bg: 'gradient-cta',
+    text: 'text-warm-white',
+    isDark: true,
+  },
+  midnight: {
+    bg: 'bg-midnight',
+    text: 'text-warm-white',
+    isDark: true,
+  },
+  navy: {
+    bg: 'bg-navy',
+    text: 'text-warm-white',
+    isDark: true,
+  },
+  cream: {
+    bg: 'bg-cream',
+    text: 'text-midnight',
+    isDark: false,
+  },
+  white: {
+    bg: 'bg-warm-white',
+    text: 'text-midnight',
+    isDark: false,
+  },
+};
+
+const bgConfig = bgClasses[background] || bgClasses.gradient;
+
+// Alignment classes - for flex container
+const alignClasses: Record<string, string> = {
+  left: 'items-start',
+  center: 'items-center',
+  right: 'items-end',
+};
+
+// Text alignment classes - for inner content
+const textAlignClasses: Record<string, string> = {
+  left: 'text-left',
+  center: 'text-center',
+  right: 'text-right',
+};
+
+// Size classes - design about.html .cta-section: padding: 6rem 5% (96px)
+const getSizeClasses = () => {
+  switch (size) {
+    case 'compact':
+      return { padding: 'py-12 md:py-16', heading: 'text-3xl md:text-4xl', maxWidth: 'max-w-2xl' };
+    case 'default':
+      return { padding: 'py-24', heading: 'text-section-title', maxWidth: 'max-w-[700px]' }; // 6rem = 96px
+    case 'large':
+      return { padding: 'py-20 md:py-32', heading: 'text-4xl md:text-5xl lg:text-6xl', maxWidth: 'max-w-4xl' };
+    default:
+      return { padding: 'py-24', heading: 'text-section-title', maxWidth: 'max-w-[700px]' }; // 6rem = 96px
+  }
+};
+
+const sizeConfig = getSizeClasses();
+
+// Button styles based on background
+// Design uses gold buttons on both dark and light (cream) backgrounds
+const getButtonClass = (isDark: boolean, isSecondary: boolean) => {
+  if (isDark) {
+    return isSecondary ? 'btn-secondary-outline' : 'btn-gold';
+  }
+  // Light backgrounds (cream/white) - still use gold primary, outline secondary
+  return isSecondary ? 'btn-outline-midnight' : 'btn-gold';
+};
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<section
+  class={`cta-section-fullbleed ${sizeConfig.padding} ${bgConfig.bg} ${bgConfig.text} relative overflow-hidden`}
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  {/* Decorative radial gradient circles - Brightstream design (index.html lines 589-609) */}
+  {showDecorative && bgConfig.isDark && (
+    <>
+      {/* Gold circle - top right, 500px, positioned mostly off-screen per design */}
+      <div
+        class="absolute -top-1/2 -right-[10%] w-[500px] h-[500px] rounded-full pointer-events-none"
+        style="background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent);"
+      />
+      {/* Sage circle - bottom left, 600px, positioned mostly off-screen per design */}
+      <div
+        class="absolute -bottom-1/2 -left-[10%] w-[600px] h-[600px] rounded-full pointer-events-none"
+        style="background: radial-gradient(circle, rgba(139, 157, 131, 0.1), transparent);"
+      />
+    </>
+  )}
+
+  <div class={`w-full px-[5%] flex flex-col ${alignClasses[alignment]} relative z-10`}>
+    <div class={`${sizeConfig.maxWidth} ${textAlignClasses[alignment]} w-full mx-auto`}>
+      {heading && (
+        <h2 class={`${sizeConfig.heading} font-heading font-bold mb-6`} data-epi-edit={isCmsEdit ? "Heading" : undefined}>
+          {heading}
+        </h2>
+      )}
+
+      {subHeading && (
+        <p class={`text-xl ${bgConfig.isDark ? 'text-cream/80' : 'text-slate'} mb-4`} data-epi-edit={isCmsEdit ? "SubHeading" : undefined}>
+          {subHeading}
+        </p>
+      )}
+
+      {body && (
+        <div class={`text-[1.3rem] font-light leading-relaxed ${bgConfig.isDark ? 'text-cream' : 'text-slate'} mb-12`} data-epi-edit={isCmsEdit ? "Body" : undefined} set:html={body} />
+      )}
+
+      {links.length > 0 && (
+        <div class={`flex flex-col sm:flex-row flex-wrap gap-4 ${alignment === 'center' ? 'justify-center' : alignment === 'right' ? 'justify-end' : 'justify-start'}`}>
+          {links.map((link: any, index: number) => {
+            const href = link?.url?.default || '#';
+            const text = link?.text || link?.title || 'Get Started';
+            const target = link?.target || undefined;
+            const btnClass = getButtonClass(bgConfig.isDark, index > 0);
+            // Check if this is a CTA that should open the signup modal
+            const isSignupCTA = href === '#' || href === '#signup' || href === '#open-account' ||
+                               text.toLowerCase().includes('open') || text.toLowerCase().includes('get started');
+            return isSignupCTA ? (
+              <button
+                type="button"
+                class={btnClass}
+                data-auth-action="signup"
+              >
+                {text}
+              </button>
+            ) : (
+              <a href={href} target={target} class={btnClass}>
+                {text}
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Full-bleed CTA section - extends background across entire viewport
+   * Uses margin-based technique that preserves coordinate system for absolute children
+   * Only top negative margin - footer handles its own connection */
+  .cta-section-fullbleed {
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    /* Cancel Section wrapper top padding only */
+    margin-top: -5rem;
+  }
+</style>
+
+<script>
+  // Handle CTA buttons that should open the signup modal
+  document.querySelectorAll('[data-auth-action="signup"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('auth:open-signup'));
+    });
+  });
+</script>

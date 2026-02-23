@@ -1,0 +1,138 @@
+---
+/**
+ * Header - Brightstream Design
+ * Fixed navigation with gradient background, backdrop blur, slide-down animation
+ * Pixel-perfect match to Brightstream Bank reference design
+ * Navigation links now fetched from SiteSettings in CMS
+ */
+import Navigation from './Navigation.svelte';
+import HeaderAuth from './HeaderAuth.svelte';
+import type { SiteSettings } from '../../graphql/getSdk';
+
+interface Props {
+  siteSettings?: SiteSettings | null;
+}
+
+const { siteSettings } = Astro.props;
+
+// Extract navigation links from SiteSettings
+const navItems: { label: string; href: string }[] = siteSettings?.HeaderNavigationLinks
+  ? siteSettings.HeaderNavigationLinks
+      .filter((link) => link.text && link.url?.default)
+      .map((link) => ({
+        label: link.text!,
+        href: link.url!.default!,
+      }))
+  : [];
+---
+
+<header
+  class="fixed top-0 left-0 right-0 z-50"
+  id="main-header"
+>
+  <div class="flex items-center justify-between py-6 px-[5%]">
+    <!-- Logo - Plain text Brightstream -->
+    <a href="/" class="logo">Brightstream</a>
+
+    <!-- Desktop Navigation + Auth (right-aligned together) -->
+    <div class="hidden md:flex items-center gap-12">
+      <nav class="flex items-center gap-12">
+        {navItems.map(item => (
+          <a
+            href={item.href}
+            class="nav-link"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <HeaderAuth client:load />
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden">
+      <Navigation client:media="(max-width: 768px)" navItems={navItems} />
+    </div>
+  </div>
+</header>
+
+<style>
+  /* Slide-down animation */
+  @keyframes slideDown {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  /* Default header state - gradient from opaque to transparent */
+  #main-header {
+    background: linear-gradient(to bottom, rgba(10, 22, 40, 0.95), rgba(10, 22, 40, 0));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: slideDown 0.8s ease-out;
+  }
+
+  /* Logo styling - Playfair Display */
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #fefdfb;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .logo:hover {
+    color: #d4af37;
+  }
+
+  /* Nav link styling with underline effect */
+  .nav-link {
+    color: #f8f6f1;
+    text-decoration: none;
+    font-weight: 400;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #d4af37, transparent);
+    transition: width 0.3s ease;
+  }
+
+  .nav-link:hover::after {
+    width: 114%;
+  }
+</style>
+
+<script>
+  // Handle scroll state - can add scrolled class for additional styling if needed
+  const header = document.getElementById('main-header');
+
+  if (header) {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Initial check
+  }
+</script>

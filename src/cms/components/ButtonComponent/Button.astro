@@ -1,0 +1,72 @@
+---
+/**
+ * Button CMS Component - Brightstream Design
+ * Button with multiple style variants
+ *
+ * Pill-shaped buttons with gold primary, outline secondary
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  /** Composition node key for data-epi-block-id */
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract Button properties from CMS data
+const text = element?.Text || 'Click Here';
+const link = element?.Link;
+const href = link?.url?.default || '#';
+const target = link?.target || undefined;
+
+// Display settings
+const style = settings['style'] || 'gold';
+const size = settings['size'] || 'md';
+
+// Style classes - Brightstream pill buttons
+const styleClasses: Record<string, string> = {
+  gold: 'btn-gold',
+  midnight: 'btn-midnight',
+  outline_white: 'btn-secondary-outline',
+  outline_midnight: 'btn-outline-midnight',
+  ghost: 'bg-transparent text-midnight hover:text-gold border-none font-medium',
+  link: 'text-gold hover:text-gold/80 underline-offset-4 hover:underline',
+};
+
+// Size classes - pill shape preserved
+const sizeClasses: Record<string, string> = {
+  sm: 'text-sm px-5 py-2',
+  md: 'text-base px-7 py-3',
+  lg: 'text-lg px-9 py-4',
+};
+
+// Base button classes (pill shape)
+const baseClasses = style === 'link'
+  ? 'inline-flex items-center gap-2 transition-colors duration-200'
+  : 'inline-flex items-center justify-center rounded-full font-medium transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<a
+  href={href}
+  target={target}
+  class={`${baseClasses} ${styleClasses[style] || styleClasses.gold} ${style !== 'link' ? sizeClasses[size] : ''}`}
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <span data-epi-edit={isCmsEdit ? "Text" : undefined}>{text}</span>
+  {style === 'link' && (
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+    </svg>
+  )}
+</a>

@@ -1,0 +1,13 @@
+# ArticleHero - Full-width hero for article detail pages
+# design/Brightstream-bank/article.html lines 112-179
+fragment ArticleHero on ArticleHero {
+  Heading
+  Category
+  PublishDate
+  ReadTime
+  AuthorName
+  Image {
+    ...ContentUrl
+  }
+  ImageUrl
+}

@@ -1,0 +1,104 @@
+---
+/**
+ * TeamMember CMS Component - Brightstream Design
+ * Team member cards with circular images from wealth.html
+ * design/Brightstream-bank/wealth.html lines 340-399
+ */
+import { getDictionaryFromDisplaySettings } from '../../../graphql/shared/displaySettingsHelpers';
+
+interface Props {
+  data: any;
+  contentPayload?: any;
+  /** Composition node key for data-epi-block-id */
+  nodeKey?: string;
+  /** CMS edit mode flag */
+  isCmsEdit?: boolean;
+}
+
+const { data, contentPayload, nodeKey, isCmsEdit } = Astro.props;
+const element = data?.component || data?.element;
+const displaySettings = data?.displaySettings || [];
+const settings = getDictionaryFromDisplaySettings(displaySettings);
+
+// Extract properties from CMS data
+const name = element?.Name || '';
+const title = element?.Title || '';
+const bio = element?.Bio || '';
+const imageUrl = element?.Image?.url?.default || '';
+
+// CMS edit mode - use composition node key
+const blockId = nodeKey;
+---
+
+<article
+  class="team-member"
+  data-epi-block-id={isCmsEdit && blockId || undefined}
+>
+  <div
+    class="member-image"
+    style={imageUrl ? `background-image: url('${imageUrl}');` : undefined}
+  />
+
+  {name && (
+    <div class="member-name" data-epi-edit={isCmsEdit ? "Name" : undefined}>
+      {name}
+    </div>
+  )}
+
+  {title && (
+    <div class="member-title" data-epi-edit={isCmsEdit ? "Title" : undefined}>
+      {title}
+    </div>
+  )}
+
+  {bio && (
+    <p class="member-bio" data-epi-edit={isCmsEdit ? "Bio" : undefined}>
+      {bio}
+    </p>
+  )}
+</article>
+
+<style>
+  /* Team Member Card - design/Brightstream-bank/wealth.html lines 358-399 */
+  .team-member {
+    text-align: center;
+  }
+
+  /* Member image - design lines 370-377 */
+  .member-image {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    background: linear-gradient(135deg, var(--navy), var(--deep-teal));
+    border: 4px solid var(--gold);
+    background-size: cover;
+    background-position: center;
+  }
+
+  /* Member name - design lines 379-383 */
+  .member-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--warm-white);
+  }
+
+  /* Member title - design lines 385-391 */
+  .member-title {
+    color: var(--gold);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+
+  /* Member bio - design lines 393-398 */
+  .member-bio {
+    color: var(--cream);
+    line-height: 1.7;
+    font-weight: 300;
+    font-size: 0.95rem;
+  }
+</style>

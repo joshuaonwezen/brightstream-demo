@@ -1,0 +1,37 @@
+---
+/**
+ * Blank Experience Renderer - Story 2.2
+ * Renders the BlankExperience content type (default Visual Builder experience)
+ */
+import { getOptimizelySdk } from '../../../graphql/getSdk';
+import Section from '../../compositions/Section/Section.astro';
+import Layout from '../../../layouts/Layout.astro';
+import type { ContentPayload } from '../../../graphql/shared/ContentPayload';
+
+export interface Props {
+  data: ContentPayload;
+}
+
+const { data: contentPayload } = Astro.props;
+
+// Fetch experience data
+const sdk = getOptimizelySdk(contentPayload);
+const optiResponse = await sdk.getExperience({
+  key: contentPayload.key,
+  loc: contentPayload.loc,
+});
+
+// Extract experience
+const experience = optiResponse?._Experience?.item?.[0];
+const grids = experience?.composition?.grids || [];
+
+// SEO (using metadata fallbacks)
+const metaTitle = experience?._metadata?.displayName || 'Prism Bank';
+const metaDescription = '';
+---
+
+<Layout title={metaTitle} description={metaDescription}>
+  {grids.map((grid: any) => (
+    <Section contentPayload={contentPayload} grid={grid} />
+  ))}
+</Layout>

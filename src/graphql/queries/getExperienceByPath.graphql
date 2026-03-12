@@ -87,7 +87,7 @@ fragment CompositionNodeFull on ICompositionNode {
 
 # Element data fragment - includes all component type fragments
 # IMPORTANT: Add new component fragments here when creating new components!
-fragment ElementData on _IElement {
+fragment ElementData on _IContent {
   _metadata {
     key
     types

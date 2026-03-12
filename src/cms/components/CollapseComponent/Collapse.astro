@@ -24,18 +24,19 @@ const settings = getDictionaryFromDisplaySettings(displaySettings);
 
 // Extract Collapse properties from CMS data
 const heading = element?.Heading || '';
-const items = element?.Items || [];
 
 // Display settings
 const allowMultiple = settings['allowMultiple'] === 'true';
 const defaultOpenStr = settings['defaultOpen'] || '';
 const defaultOpen = defaultOpenStr ? defaultOpenStr.split(',').map((n: string) => parseInt(n.trim(), 10)) : [];
 
-// Transform items for the Svelte component
-const transformedItems = items.map((item: any) => ({
-  title: item?.Title || '',
-  body: item?.Body?.html || '',
-}));
+// Build items from inline Item1-Item8 fields (schema changed from Items array to inline properties)
+const transformedItems: { title: string; body: string }[] = [];
+for (let i = 1; i <= 8; i++) {
+  const title = element?.['Item' + i + 'Title'] || '';
+  const body = element?.['Item' + i + 'Body']?.html || '';
+  if (title || body) transformedItems.push({ title, body });
+}
 
 // CMS edit mode - use composition node key
 const blockId = nodeKey;

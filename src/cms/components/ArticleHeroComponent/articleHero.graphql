@@ -9,5 +9,4 @@ fragment ArticleHero on ArticleHero {
   Image {
     ...ContentUrl
   }
-  ImageUrl
 }

@@ -7,7 +7,6 @@ fragment Hero on Hero {
     Image {
         ...ContentUrl
     }
-    ImageUrl
     Video {
         ...ContentUrl
     }

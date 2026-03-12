@@ -30,7 +30,9 @@ fragment Button on Button {
 fragment ImageComponent on Image {
     AltText
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
 }
 
@@ -55,11 +57,15 @@ fragment Divider on Divider {
 
 # Story 3.11: Testimonial
 fragment Testimonial on Testimonial {
-    Quote
+    Quote {
+        html
+    }
     Author
     AuthorTitle
     AuthorImage {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
 }
 
@@ -99,8 +105,11 @@ fragment Card on Card {
     }
     DisplayAs
     Asset {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
+    ExternalImageUrl
     Links {
         ...LinkData
     }
@@ -114,26 +123,24 @@ fragment Hero on Hero {
         html
     }
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
-    ImageUrl
     Video {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
     Links {
         ...LinkData
     }
 }
 
-# Story 3.3: Grid (depends on Card)
+# Story 3.3: Grid (items come from Visual Builder composition nodes)
 fragment Grid on Grid {
     Heading
     Columns
-    Items {
-        ... on Card {
-            ...Card
-        }
-    }
 }
 
 # Story 3.4: CallToAction (depends on LinkData)
@@ -148,29 +155,45 @@ fragment CallToAction on CallToAction {
     }
 }
 
-# Story 3.5: Carousel (depends on Card, Testimonial)
+# Story 3.5: Carousel (items come from Visual Builder composition nodes)
 fragment Carousel on Carousel {
     Heading
-    Items {
-        ... on Card {
-            ...Card
-        }
-        ... on Testimonial {
-            ...Testimonial
-        }
-    }
 }
 
-# Story 3.6: Collapse
+# Story 3.6: Collapse (inline item fields - schema changed from Items array to inline properties)
 fragment Collapse on Collapse {
     Heading
-    Items {
-        ... on CollapseItem {
-            Title
-            Body {
-                html
-            }
-        }
+    Item1Title
+    Item1Body {
+        html
+    }
+    Item2Title
+    Item2Body {
+        html
+    }
+    Item3Title
+    Item3Body {
+        html
+    }
+    Item4Title
+    Item4Body {
+        html
+    }
+    Item5Title
+    Item5Body {
+        html
+    }
+    Item6Title
+    Item6Body {
+        html
+    }
+    Item7Title
+    Item7Body {
+        html
+    }
+    Item8Title
+    Item8Body {
+        html
     }
 }
 
@@ -188,7 +211,9 @@ fragment ImageBanner on ImageBanner {
     Heading
     SubHeading
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
     Links {
         ...LinkData
@@ -203,7 +228,9 @@ fragment TrustSection on TrustSection {
         html
     }
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
     Stat1Value
     Stat1Label
@@ -270,7 +297,9 @@ fragment TeamMember on TeamMember {
     Title
     Bio
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
 }
 
@@ -282,14 +311,16 @@ fragment ArticleHero on ArticleHero {
     ReadTime
     AuthorName
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
-    ImageUrl
 }
 
 # ArticleBody - Rich text article content
+# Uses alias ArticleContent to avoid conflict with Text component's Content: String field
 fragment ArticleBody on ArticleBody {
-    Content {
+    ArticleContent: Content {
         html
     }
     BackLink {
@@ -304,7 +335,9 @@ fragment ArticleAuthor on ArticleAuthor {
     Title
     Bio
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
 }
 
@@ -315,9 +348,10 @@ fragment StorySection on StorySection {
         html
     }
     Image {
-        ...ContentUrl
+        url {
+            ...ContentUrl
+        }
     }
-    ImageUrl
 }
 
 # ValuesSection - 6 value cards with circular letter icons for About page
@@ -371,7 +405,7 @@ fragment TimelineSection on TimelineSection {
 }
 
 # Combined fragment for all components except Grid (for use in element queries)
-fragment AllComponentsExceptGrid on _IElement {
+fragment AllComponentsExceptGrid on _IContent {
     _metadata {
         key
         types

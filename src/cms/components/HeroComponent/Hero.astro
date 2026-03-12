@@ -26,8 +26,7 @@ const isCmsPreview = contentPayload?.preview === true;
 const heading = element?.Heading || '';
 const subHeading = element?.SubHeading || '';
 const body = element?.Body?.html || '';
-// Support both uploaded CMS image and external URL (HeroImageUrl is aliased ContentUrl type)
-const imageUrl = element?.Image?.url?.default || element?.HeroImageUrl?.default || '';
+const imageUrl = element?.Image?.url?.default || '';
 const videoUrl = element?.Video?.url?.default || '';
 const links = element?.Links || [];
 

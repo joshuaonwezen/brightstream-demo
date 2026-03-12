@@ -21,7 +21,7 @@ const displaySettings = data?.displaySettings || [];
 const settings = getDictionaryFromDisplaySettings(displaySettings);
 
 // Extract Testimonial properties from CMS data
-const quote = element?.Quote || '';
+const quote = element?.Quote?.html || '';
 const author = element?.Author || '';
 const authorTitle = element?.AuthorTitle || '';
 const authorImageUrl = element?.AuthorImage?.url?.default || '';

@@ -1,6 +1,0 @@
-fragment ArticleFilter on ArticleFilter {
-  _metadata {
-    key
-    types
-  }
-}

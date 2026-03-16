@@ -1,5 +1,0 @@
-fragment ApproachStep on ApproachStep {
-  StepNumber
-  Heading
-  Description
-}

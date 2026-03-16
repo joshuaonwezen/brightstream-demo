@@ -1,5 +1,0 @@
-fragment Paragraph on Paragraph {
-    Body {
-        html
-    }
-}

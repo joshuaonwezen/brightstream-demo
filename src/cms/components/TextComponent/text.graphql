@@ -1,4 +1,0 @@
-fragment Text on Text {
-    Content
-    Variant
-}

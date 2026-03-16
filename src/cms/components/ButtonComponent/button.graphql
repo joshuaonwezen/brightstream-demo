@@ -1,7 +1,0 @@
-fragment Button on Button {
-    Text
-    Link {
-        ...LinkData
-    }
-    Variant
-}

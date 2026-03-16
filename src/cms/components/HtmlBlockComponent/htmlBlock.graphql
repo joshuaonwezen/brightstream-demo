@@ -1,7 +1,0 @@
-fragment HtmlBlockData on HtmlBlock {
-  Name
-  HtmlContent {
-    html
-  }
-  CssStyles
-}

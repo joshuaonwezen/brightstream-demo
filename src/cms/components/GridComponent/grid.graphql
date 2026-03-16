@@ -1,9 +1,0 @@
-fragment Grid on Grid {
-    Heading
-    Columns
-    Items {
-        ... on Card {
-            ...Card
-        }
-    }
-}

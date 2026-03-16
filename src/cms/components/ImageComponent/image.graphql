@@ -1,6 +1,0 @@
-fragment ImageComponent on Image {
-    AltText
-    Image {
-        ...ContentUrl
-    }
-}
